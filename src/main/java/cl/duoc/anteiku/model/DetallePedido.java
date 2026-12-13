@@ -26,8 +26,7 @@ public class DetallePedido {
 
     public void setProducto(Producto producto) {
         if (producto == null) {
-            throw new IllegalArgumentException(
-                    "Debe seleccionar un producto.");
+            throw new IllegalArgumentException("Debe seleccionar un producto.");
         }
         this.producto = producto;
     }
@@ -38,8 +37,7 @@ public class DetallePedido {
 
     public void setCantidad(int cantidad) {
         if (cantidad <= 0) {
-            throw new IllegalArgumentException(
-                    "La cantidad debe ser mayor a cero.");
+            throw new IllegalArgumentException("La cantidad debe ser mayor a cero.");
         }
         this.cantidad = cantidad;
     }
@@ -50,8 +48,7 @@ public class DetallePedido {
 
     public void setPrecioUnitario(int precioUnitario) {
         if (precioUnitario <= 0) {
-            throw new IllegalArgumentException(
-                    "El precio unitario debe ser mayor a cero.");
+            throw new IllegalArgumentException("El precio unitario debe ser mayor a cero.");
         }
         this.precioUnitario = precioUnitario;
     }
