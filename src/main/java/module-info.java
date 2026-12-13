@@ -4,5 +4,6 @@ module cl.duoc.anteiku {
 
 
     opens cl.duoc.anteiku to javafx.fxml;
+    opens cl.duoc.anteiku.controller to javafx.fxml;
     exports cl.duoc.anteiku;
 }

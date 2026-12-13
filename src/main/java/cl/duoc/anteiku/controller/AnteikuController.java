@@ -1,9 +1,9 @@
-package cl.duoc.anteiku;
+package cl.duoc.anteiku.controller;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 
-public class HelloController {
+public class AnteikuController {
     @FXML
     private Label welcomeText;
 
