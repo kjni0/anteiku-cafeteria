@@ -1,19 +1,16 @@
 package cl.duoc.anteiku.model;
 
 public class Cliente {
-    // Atributos
     private String codigo;
     private String nombre;
     private String telefono;
 
-    // Constructor parametrizado
     public Cliente(String codigo, String nombre, String telefono) {
         setCodigo(codigo);
         setNombre(nombre);
         setTelefono(telefono);
     }
 
-    // Getters y Setters
     public String getCodigo() {
         return codigo;
     }
