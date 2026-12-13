@@ -32,8 +32,7 @@ public class Producto {
 
     public void setNombre(String nombre) {
         if (nombre == null || nombre.isBlank()) {
-            throw new IllegalArgumentException(
-                    "El nombre es obligatorio.");
+            throw new IllegalArgumentException("El nombre es obligatorio.");
         }
         this.nombre = nombre.trim();
     }
@@ -44,8 +43,7 @@ public class Producto {
 
     public void setCategoria(String categoria) {
         if (categoria == null || categoria.isBlank()) {
-            throw new IllegalArgumentException(
-                    "La categoría es obligatoria.");
+            throw new IllegalArgumentException("La categoría es obligatoria.");
         }
         this.categoria = categoria.trim();
     }
@@ -56,8 +54,7 @@ public class Producto {
 
     public void setPrecio(int precio) {
         if (precio <= 0) {
-            throw new IllegalArgumentException(
-                    "El precio debe ser mayor a cero.");
+            throw new IllegalArgumentException("El precio debe ser mayor a cero.");
         }
         this.precio = precio;
     }
