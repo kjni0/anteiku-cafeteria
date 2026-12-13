@@ -1,0 +1,8 @@
+module cl.duoc.anteiku {
+    requires javafx.controls;
+    requires javafx.fxml;
+
+
+    opens cl.duoc.anteiku to javafx.fxml;
+    exports cl.duoc.anteiku;
+}
