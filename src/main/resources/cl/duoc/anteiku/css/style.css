@@ -1,0 +1,55 @@
+/* Colores base: JavaFX los usa para casi todos los controles */
+.ventana {
+    -fx-base: #3a2b25;
+    -fx-background: #1c1412;
+    -fx-control-inner-background: #2a1f1b;
+    -fx-accent: #8c4a32;
+    -fx-focus-color: #d89b5c;
+    -fx-background-color: #1c1412;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+}
+
+.encabezado {
+    -fx-background-color: #120c0b;
+    -fx-border-color: transparent transparent #8c4a32 transparent;
+    -fx-border-width: 2;
+}
+
+.titulo    { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #f3e4d0; }
+.subtitulo { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #d89b5c; }
+.precio    { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #d89b5c; }
+.mensaje   { -fx-text-fill: #bfa894; }
+.error     { -fx-text-fill: #ff8a75; }
+
+.contador {
+    -fx-border-color: #d89b5c;
+    -fx-border-radius: 12;
+    -fx-padding: 4 12;
+}
+
+.panel { -fx-background-color: #241a17; -fx-background-radius: 10; }
+
+.marco-imagen {
+    -fx-background-color: #120c0b;
+    -fx-background-radius: 14;
+    -fx-border-color: #8c4a32;
+    -fx-border-radius: 14;
+    -fx-border-width: 2;
+}
+
+.paso        { -fx-background-color: #3a2b25; -fx-background-radius: 8; -fx-padding: 3 7; }
+.paso-activo { -fx-background-color: #d89b5c; -fx-text-fill: #1c1412; }
+
+.button {
+    -fx-background-radius: 18;
+    -fx-padding: 8 18;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-opacity: 0.85; }
+
+.boton-principal { -fx-background-color: #d89b5c; -fx-text-fill: #1c1412; -fx-font-weight: bold; }
+.boton-peligro   { -fx-background-color: #9e3b35; -fx-text-fill: white; }
+
+.text-field, .combo-box { -fx-background-radius: 8; }
+.table-row-cell:selected { -fx-background-color: #8c4a32; }
