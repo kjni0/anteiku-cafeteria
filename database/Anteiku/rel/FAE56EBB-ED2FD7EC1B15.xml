@@ -1,0 +1,15 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<relationalModel class="oracle.dbtools.crest.model.design.relational.RelationalDesign" name="Relational_1" id="FAE56EBB-0853-9D90-5A3B-ED2FD7EC1B15" mainViewID="72576F0E-FE2A-7644-711C-D55796D23D52">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:23:40 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<shouldBeOpen>false</shouldBeOpen>
+<selectedRDBMSSite>01F6E6D1-21D0-CFBD-ABDD-3988D1813575</selectedRDBMSSite>
+<importDDLFileStamps>
+<importDDLFileStamp class="oracle.dbtools.crest.imports.DDLFileStamp">
+<fileName>anteiku.sql</fileName>
+<pathName>C:\Users\Vicente Araya\Desktop\Anteiku\database</pathName>
+<dbType>17</dbType>
+</importDDLFileStamp>
+</importDDLFileStamps>
+</relationalModel>

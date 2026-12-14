@@ -1,0 +1,110 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="EA374408-E87E-D98D-F0D2-8E8B0AB03CFC" name="producto">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>F411FCC4-977C-581B-E3E2-C8D6D76BADB3</importedID>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="codigo" id="720AC3EE-C524-B22E-4748-9B52C89A7D90">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>D484267C-8315-E90B-D8DC-EF04DEF785B2</importedID>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>5269080F-5D00-E7EB-74DE-4C2E87673993</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="nombre" id="25EA5684-DDCF-5580-840E-DFF6B2632EF2">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>B694250A-BBA0-C06A-CAED-0A6A38FD5555</importedID>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>15031546-0E7E-89F8-AB7A-73E711E40DE9</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="categoria" id="E5BA8B3E-E617-5B64-B912-5926A1113D52">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>7D5A3466-2668-595D-2246-34FA7AF421EE</importedID>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>83DDCFDD-0E2C-1DEC-0982-F31668899340</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="precio" id="A4E930A7-4623-F6DA-7AD2-DAC6B6744501">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>6C3A64C3-753B-DA6B-E503-4EF72E043456</importedID>
+<use>0</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<domain>3716A143-2230-F08C-3ADF-214467F97F3D</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="B45E25B9-4F02-DF18-CE81-31145E76DE59" name="pk_producto">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>3777EA51-B88E-DEA8-D2AD-BE7E9E35C1F0</importedID>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="720AC3EE-C524-B22E-4748-9B52C89A7D90"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+<tableCheckConstraints itemClass="oracle.dbtools.crest.model.design.constraint.TableLevelConstraint">
+<tableCheckConstraint name="ck_producto_codigo" directorySegmentName="seg_0" id="401E6ED9-8956-C3D2-6D69-F52490B21EA1">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>7D91125D-829D-74FC-F4F7-27764E5989A4</importedID>
+<rule><![CDATA[TRIM(codigo) IS NOT NULL]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="ck_producto_nombre" directorySegmentName="seg_0" id="493F0FF6-FFF8-3DBE-4DEE-486E4B5045CB">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>23A9B4A1-A354-AB9F-D50D-52285748DBDE</importedID>
+<rule><![CDATA[TRIM(nombre) IS NOT NULL]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="ck_producto_categoria" directorySegmentName="seg_0" id="024AB2CC-A96B-ADD4-8993-D081ECD6C9CF">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>36319859-09C1-652C-B119-73219F4DAA0D</importedID>
+<rule><![CDATA[TRIM(categoria) IS NOT NULL]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="ck_producto_precio" directorySegmentName="seg_0" id="5E37990F-E196-F9A2-61C6-E2646C786139">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>500FD27A-F71A-4F5C-39EF-605E22BA0DF5</importedID>
+<rule><![CDATA[precio BETWEEN 1 AND 2147483647]]></rule>
+</tableCheckConstraint>
+</tableCheckConstraints>
+</Table>
