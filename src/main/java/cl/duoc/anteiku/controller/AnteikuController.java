@@ -12,6 +12,11 @@ import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TableColumn;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import java.io.InputStream;
 import java.sql.SQLException;
@@ -31,6 +36,15 @@ public class AnteikuController {
     @FXML private TextField txtMesa;
     @FXML private Label lblDireccion;
     @FXML private Label lblMensaje;
+    @FXML private TableView<Pedido> tablaPedidos;
+    @FXML private TableColumn<Pedido, String> colCodigo;
+    @FXML private TableColumn<Pedido, String> colCliente;
+    @FXML private TableColumn<Pedido, String> colCafe;
+    @FXML private TableColumn<Pedido, String> colEstado;
+    @FXML private TableColumn<Pedido, String> colTotal;
+    @FXML private TextField txtBuscar;
+    @FXML private Label lblTotalPedidos;
+    @FXML private Label lblValorTotal;
     @FXML private Label lblMesa;
 
     private final ProductoRepository productoRepository = new ProductoRepository();
@@ -77,6 +91,8 @@ public class AnteikuController {
                 (observado, anterior, nuevo) -> actualizarPrecio()
         );
         cargarProductos();
+        configurarTabla();
+        recargarPedidos();
     }
 
 
@@ -298,6 +314,7 @@ public class AnteikuController {
         lblMensaje.setText(
                 "Pedido " + pedido.getCodigo()
                         + " guardado. Total: $" + total);
+        recargarPedidos();
     }
     private String obligatorio(String valor,
                                String campo,
@@ -365,6 +382,85 @@ public class AnteikuController {
             txtDireccion.clear();
         } else {
             txtMesa.clear();
+        }
+    }
+    private void configurarTabla() {
+
+        colCodigo.setCellValueFactory(c ->
+                new ReadOnlyStringWrapper(
+                        c.getValue().getCodigo()));
+
+        colCliente.setCellValueFactory(c ->
+                new ReadOnlyStringWrapper(
+                        c.getValue().getCliente().getNombre()));
+
+        colCafe.setCellValueFactory(c ->
+                new ReadOnlyStringWrapper(
+                        c.getValue().getDetalles()
+                                .stream()
+                                .map(d -> d.getProducto().getNombre()
+                                        + (d.getTamanoMl() == null
+                                        ? ""
+                                        : " (" + d.getTamanoMl() + " ml)")
+                                        + " x " + d.getCantidad())
+                                .collect(Collectors.joining(", "))
+                ));
+
+        colEstado.setCellValueFactory(c ->
+                new ReadOnlyStringWrapper(
+                        c.getValue().getEstado().name()));
+
+        colTotal.setCellValueFactory(c ->
+                new ReadOnlyStringWrapper(
+                        "$" + c.getValue().calcularTotal()));
+
+        colTotal.setComparator((a, b) ->
+                Integer.compare(
+                        Integer.parseInt(a.substring(1)),
+                        Integer.parseInt(b.substring(1))));
+
+        txtBuscar.textProperty().addListener(
+                (observado, anterior, nuevo) -> recargarPedidos()
+        );
+    }
+    private void recargarPedidos() {
+
+        try {
+
+            List<Pedido> todos =
+                    pedidoRepository.listarTodos();
+
+            String filtro = txtBuscar.getText();
+
+            List<Pedido> visibles;
+
+            if (filtro == null || filtro.isBlank()) {
+
+                visibles = todos;
+
+            } else {
+
+                visibles = pedidoRepository.buscar(filtro);
+            }
+
+            tablaPedidos.getItems().setAll(visibles);
+
+            lblTotalPedidos.setText(
+                    "Pedidos: " + todos.size());
+
+            long total = todos.stream()
+                    .mapToLong(Pedido::calcularTotal)
+                    .sum();
+
+            lblValorTotal.setText(
+                    "Valor total: $" + total);
+
+        } catch (SQLException | RuntimeException e) {
+
+            lblError.setText(
+                    "No se pudieron cargar los pedidos.");
+
+            e.printStackTrace();
         }
     }
 }
