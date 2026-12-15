@@ -17,6 +17,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TableColumn;
 import java.util.List;
 import java.util.stream.Collectors;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 
 import java.io.InputStream;
 import java.sql.SQLException;
@@ -488,6 +490,57 @@ public class AnteikuController {
         } catch (SQLException e) {
             lblError.setText(
                     "No se pudo actualizar el estado del pedido.");
+            e.printStackTrace();
+        }
+    }
+    @FXML
+    private void eliminarPedido() {
+        lblError.setText("");
+        lblMensaje.setText("");
+        Pedido seleccionado =
+                tablaPedidos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            lblError.setText("Selecciona un pedido de la tabla.");
+            return;
+        }
+        if (!seleccionado.puedeEliminar()) {
+
+            lblError.setText(
+                    "Solo se pueden eliminar pedidos pendientes.");
+
+            return;
+        }
+        Alert confirmacion = new Alert(
+                Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Eliminar pedido");
+        confirmacion.setHeaderText(
+                "¿Deseas eliminar este pedido?");
+        confirmacion.setContentText(
+                "Código: " + seleccionado.getCodigo()
+                        + "\nCliente: "
+                        + seleccionado.getCliente().getNombre()
+                        + "\nEsta acción no se puede deshacer.");
+        if (confirmacion.showAndWait().orElse(ButtonType.CANCEL)
+                != ButtonType.OK) {
+            return;
+        }
+        try {
+            pedidoRepository.eliminar(
+                    seleccionado.getCodigo());
+
+            lblMensaje.setText(
+                    "Pedido eliminado correctamente.");
+            recargarPedidos();
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            lblError.setText(e.getMessage());
+
+        } catch (SQLException e) {
+
+            lblError.setText(
+                    "No se pudo eliminar el pedido.");
+
             e.printStackTrace();
         }
     }
