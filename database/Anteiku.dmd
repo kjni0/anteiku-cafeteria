@@ -1,0 +1,13 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<OSDM_Design class="oracle.dbtools.crest.model.design.Design" name="Anteiku" id="187E059B-92CE-F2FD-85AA-867452F9C666" version="3.5">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:23:35 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<capitalNames>false</capitalNames>
+<designId>187E059B-92CE-F2FD-85AA-867452F9C666</designId>
+<usedDesignStorageDescriptors>
+<designDescr class="oracle.dbtools.crest.model.design.Design$DesignStorageDesc" id="28B81B2C-BAD3-1166-BA1C-B1A6B222D619">
+<designStoragePath>C:\anteiku</designStoragePath>
+</designDescr>
+</usedDesignStorageDescriptors>
+</OSDM_Design>

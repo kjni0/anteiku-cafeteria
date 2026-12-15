@@ -1,0 +1,75 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Entity class="oracle.dbtools.crest.model.design.logical.Entity" directorySegmentName="seg_0" id="383E8E4C-83CE-2E8A-C846-242004D0F2F6" name="cliente">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:41:56 UTC</createdTime>
+<generatorID>5FE3F987-527D-5FA9-E929-7948FC842154</generatorID>
+<ownerDesignName>Anteiku</ownerDesignName>
+<engineerTo>
+<item key="FAE56EBB-0853-9D90-5A3B-ED2FD7EC1B15" value="true"/>
+</engineerTo>
+<adequatelyNormalized>NO</adequatelyNormalized>
+<expectedVolumes>0</expectedVolumes>
+<fwdEngineeringStrategyName>Single Table</fwdEngineeringStrategyName>
+<growthPercent>0</growthPercent>
+<growthType>Year</growthType>
+<maxVolumes>9999999</maxVolumes>
+<minVolumes>0</minVolumes>
+<normalForm>Third</normalForm>
+<attributes itemClass="oracle.dbtools.crest.model.design.logical.Attribute">
+<Attribute name="codigo" id="5683AF77-6289-E158-148A-6EF9115139A5">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:41:56 UTC</createdTime>
+<generatorID>24D23908-DC8E-27F5-D654-102586B78723</generatorID>
+<ownerDesignName>Anteiku</ownerDesignName>
+<engineerTo>
+<item key="FAE56EBB-0853-9D90-5A3B-ED2FD7EC1B15" value="true"/>
+</engineerTo>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>5269080F-5D00-E7EB-74DE-4C2E87673993</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="nombre" id="0EB82E83-AA26-6245-4772-137056D0E13D">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:41:56 UTC</createdTime>
+<generatorID>D22A050A-7784-164F-0344-21FD38DCBD74</generatorID>
+<ownerDesignName>Anteiku</ownerDesignName>
+<engineerTo>
+<item key="FAE56EBB-0853-9D90-5A3B-ED2FD7EC1B15" value="true"/>
+</engineerTo>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>15031546-0E7E-89F8-AB7A-73E711E40DE9</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="telefono" id="A9E1C87F-2DBC-C062-117C-128FD1806B49">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:41:56 UTC</createdTime>
+<generatorID>F4D0C08D-4A41-97E9-D393-E33045DA444F</generatorID>
+<ownerDesignName>Anteiku</ownerDesignName>
+<engineerTo>
+<item key="FAE56EBB-0853-9D90-5A3B-ED2FD7EC1B15" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>5269080F-5D00-E7EB-74DE-4C2E87673993</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+</attributes>
+<identifiers itemClass="oracle.dbtools.crest.model.design.logical.CandidateKey">
+<identifier id="4F874EFA-E19A-CD31-BC2F-8657CD7DC93F" name="pk cliente">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:41:56 UTC</createdTime>
+<generatorID>BBE51613-94E4-4AF2-5682-ACC2104A4EF6</generatorID>
+<ownerDesignName>Anteiku</ownerDesignName>
+<engineerTo>
+<item key="FAE56EBB-0853-9D90-5A3B-ED2FD7EC1B15" value="true"/>
+</engineerTo>
+<pk>true</pk>
+<usedAttributes>
+<attributeRef>5683AF77-6289-E158-148A-6EF9115139A5</attributeRef>
+</usedAttributes>
+</identifier>
+</identifiers>
+</Entity>

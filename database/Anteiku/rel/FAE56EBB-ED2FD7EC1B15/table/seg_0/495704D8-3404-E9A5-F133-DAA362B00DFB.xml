@@ -1,0 +1,173 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="495704D8-3404-E9A5-F133-DAA362B00DFB" name="pedido">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>0DF13D3E-0F45-A71D-1E66-5EB30EFC1A90</importedID>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="codigo" id="AB121BCD-649C-36B8-3657-2957B061892B">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>76541698-6A92-F7EC-B260-9CACAE28820F</importedID>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>5269080F-5D00-E7EB-74DE-4C2E87673993</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="codigo_cliente" id="E3EC88F2-184C-EA56-7CAE-1F62A6A390AE">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>DB41AFC4-F98D-FB0D-0BDF-0E22BF0ED16C</importedID>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>5269080F-5D00-E7EB-74DE-4C2E87673993</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="480FBC46-8E05-44B4-49A0-6F5D13A62432" referredColumn="24D23908-DC8E-27F5-D654-102586B78723"/>
+</associations>
+</Column>
+<Column name="fecha" id="CC5550E8-5CE6-D90E-45AC-19BF7BBDF191">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>E7CB0F20-D0A0-9462-BB66-F0C7027610DA</importedID>
+<use>0</use>
+<logicalDatatype>LOGDT015</logicalDatatype>
+<domain>20764ED2-D040-982E-264C-15CE3EBCA768</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="estado" id="2CBC1B85-86FE-804E-1BB3-0C2E43280A46">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>B79639AF-D948-4C3E-BCAF-B745D070066F</importedID>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>5269080F-5D00-E7EB-74DE-4C2E87673993</domain>
+<defaultValue>&apos;PENDIENTE&apos;</defaultValue>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="tipo" id="E3D321A0-9920-3B95-6657-8169D87E1DE6">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>C08CD539-D706-6F6A-C165-7EF40A00C389</importedID>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>5269080F-5D00-E7EB-74DE-4C2E87673993</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="numero_mesa" id="B5739A71-C0B9-2215-042F-D5402968C396">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>784F56D3-0884-8AF3-ADDA-6C0C70E2A475</importedID>
+<nullsAllowed>true</nullsAllowed>
+<use>0</use>
+<logicalDatatype>LOGDT019</logicalDatatype>
+<domain>3716A143-2230-F08C-3ADF-214467F97F3D</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="nombre_retiro" id="0A20913B-9045-A14A-5CF7-4ED375FA2EAB">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>55158913-02D7-C3B9-DC72-BF86E48B76F2</importedID>
+<nullsAllowed>true</nullsAllowed>
+<use>0</use>
+<logicalDatatype>LOGDT024</logicalDatatype>
+<domain>15031546-0E7E-89F8-AB7A-73E711E40DE9</domain>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="CB4BDDA8-2030-311E-DFDD-2EEC8E706827" name="pk_pedido">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>F263B743-8CA0-13E9-7090-653D624C1B02</importedID>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="AB121BCD-649C-36B8-3657-2957B061892B"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="C6130C36-14AC-07DA-1E62-907F434D4FFC" name="ix_pedido_cliente">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>99807EE8-39C5-866D-D53B-F5A3D7B851E3</importedID>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="E3EC88F2-184C-EA56-7CAE-1F62A6A390AE"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="395567B6-FB3F-3BB6-0F44-3D9D241A75DF" name="fk_pedido_cliente">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="E3EC88F2-184C-EA56-7CAE-1F62A6A390AE"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+<tableCheckConstraints itemClass="oracle.dbtools.crest.model.design.constraint.TableLevelConstraint">
+<tableCheckConstraint name="ck_pedido_codigo" directorySegmentName="seg_0" id="23F2979F-DEB5-7E1F-9C1B-E20C9E89D312">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>5ED09B10-7C87-8D2B-8ECB-A38EB69FB29F</importedID>
+<rule><![CDATA[TRIM(codigo) IS NOT NULL]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="ck_pedido_estado" directorySegmentName="seg_0" id="06AE2EE4-2DD0-F370-E33C-92CE44D677E0">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>332FF56C-9120-75C6-1B38-45829FC1A685</importedID>
+<rule><![CDATA[estado IN ('PENDIENTE', 'EN_PREPARACION', 'LISTO', 'ENTREGADO')]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="ck_pedido_tipo" directorySegmentName="seg_0" id="1352B014-6780-4CC4-6DFD-552D9F00A3C0">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>535603D1-EB83-7A57-63D8-E6DD524F45FF</importedID>
+<rule><![CDATA[tipo IN ('LOCAL', 'PARA_LLEVAR')]]></rule>
+</tableCheckConstraint>
+<tableCheckConstraint name="ck_pedido_tipo_datos" directorySegmentName="seg_0" id="06025625-7C01-465E-3FDD-C6C67F30E47E">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>D662CEED-C76C-ED7C-C516-F6C941A97DA5</importedID>
+<rule><![CDATA[(tipo = 'LOCAL' AND numero_mesa IS NOT NULL AND numero_mesa BETWEEN 1 AND 2147483647 AND nombre_retiro IS NULL) OR (tipo = 'PARA_LLEVAR' AND numero_mesa IS NULL AND TRIM(nombre_retiro) IS NOT NULL)]]></rule>
+</tableCheckConstraint>
+</tableCheckConstraints>
+</Table>

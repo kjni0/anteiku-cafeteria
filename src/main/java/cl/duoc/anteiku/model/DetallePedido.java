@@ -1,4 +1,3 @@
-
 package cl.duoc.anteiku.model;
 
 public class DetallePedido {
@@ -6,18 +5,35 @@ public class DetallePedido {
     private Producto producto;
     private int cantidad;
     private int precioUnitario;
+    private final Integer tamanoMl;
 
     public DetallePedido(Producto producto, int cantidad) {
-        setProducto(producto);
-        setCantidad(cantidad);
-        setPrecioUnitario(producto.getPrecio());
+        this(producto, cantidad,
+                producto == null ? 0 : producto.getPrecio(), null);
     }
 
     public DetallePedido(Producto producto, int cantidad,
                          int precioUnitario) {
+        this(producto, cantidad, precioUnitario, null);
+    }
+
+    public DetallePedido(Producto producto, int cantidad,
+                         int precioUnitario, Integer tamanoMl) {
+
         setProducto(producto);
         setCantidad(cantidad);
         setPrecioUnitario(precioUnitario);
+
+        if (tamanoMl != null && tamanoMl != 250 && tamanoMl != 350) {
+            throw new IllegalArgumentException(
+                    "El tamaño debe ser 250 o 350 ml.");
+        }
+
+        this.tamanoMl = tamanoMl;
+    }
+
+    public Integer getTamanoMl() {
+        return tamanoMl;
     }
 
     public Producto getProducto() {
@@ -29,6 +45,7 @@ public class DetallePedido {
             throw new IllegalArgumentException(
                     "Debe seleccionar un producto.");
         }
+
         this.producto = producto;
     }
 
@@ -41,6 +58,7 @@ public class DetallePedido {
             throw new IllegalArgumentException(
                     "La cantidad debe ser mayor a cero.");
         }
+
         this.cantidad = cantidad;
     }
 
@@ -53,6 +71,7 @@ public class DetallePedido {
             throw new IllegalArgumentException(
                     "El precio unitario debe ser mayor a cero.");
         }
+
         this.precioUnitario = precioUnitario;
     }
 
@@ -65,4 +84,3 @@ public class DetallePedido {
         return producto.getNombre() + " x " + cantidad;
     }
 }
-
