@@ -79,6 +79,22 @@ public class PedidoRepository {
 
         pedidoDAO.actualizar(pedido);
     }
+    public void actualizarConCliente(Pedido pedido)
+            throws SQLException {
+
+        validarPedido(pedido);
+
+        Pedido existente =
+                obtenerPedidoExistente(pedido.getCodigo());
+
+        if (!existente.puedeEditar() || !pedido.puedeEditar()) {
+
+            throw new IllegalStateException(
+                    "Solo se pueden editar pedidos pendientes.");
+        }
+
+        pedidoDAO.actualizarConCliente(pedido);
+    }
 
     public void eliminar(String codigo) throws SQLException {
 

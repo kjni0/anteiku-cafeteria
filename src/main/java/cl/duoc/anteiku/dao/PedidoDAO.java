@@ -13,6 +13,7 @@ public interface PedidoDAO {
     Pedido buscarPorCodigo(String codigo) throws SQLException;
     List<Pedido> listarTodos() throws SQLException;
     void actualizar(Pedido pedido) throws SQLException;
+    void actualizarConCliente(Pedido pedido) throws SQLException;
     void eliminar(String codigo) throws SQLException;
     List<Pedido> buscar(String texto) throws SQLException;
     List<Pedido> filtrarPorTipo(String tipo) throws SQLException;

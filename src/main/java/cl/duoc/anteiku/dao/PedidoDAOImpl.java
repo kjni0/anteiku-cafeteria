@@ -331,48 +331,74 @@ public class PedidoDAOImpl implements PedidoDAO {
     @Override
     public void actualizar(Pedido pedido) throws SQLException {
 
+        actualizarTransaccional(pedido, false);
+    }
+
+    @Override
+    public void actualizarConCliente(Pedido pedido)
+            throws SQLException {
+
+        actualizarTransaccional(pedido, true);
+    }
+
+    private void actualizarTransaccional(
+            Pedido pedido, boolean resolverCliente)
+            throws SQLException {
+
         validarDetalles(pedido);
 
-        if (pedido.getEstado() != EstadoPedido.PENDIENTE) {
+        if (!pedido.puedeEditar()) {
             throw new SQLException(
                     "Solo se pueden editar pedidos pendientes.");
         }
 
         String sql = """
-                UPDATE pedido
-                SET codigo_cliente = ?, tipo = ?,
-                    numero_mesa = ?, nombre_retiro = ?
-                WHERE codigo = ? AND estado = 'PENDIENTE'
-                """;
+            UPDATE pedido
+            SET codigo_cliente = ?, tipo = ?,
+                numero_mesa = ?, nombre_retiro = ?
+            WHERE codigo = ? AND estado = 'PENDIENTE'
+            """;
 
         try (Connection conexion = ConexionBD.conectar()) {
 
             conexion.setAutoCommit(false);
 
-            try (PreparedStatement ps =
-                         conexion.prepareStatement(sql)) {
+            Cliente cliente = pedido.getCliente();
 
-                ps.setString(1, pedido.getCliente().getCodigo());
+            try {
 
-                asignarTipo(ps, pedido, 2);
+                if (resolverCliente) {
 
-                ps.setString(5, pedido.getCodigo());
+                    cliente = new ClienteDAOImpl()
+                            .obtenerORegistrar(conexion, cliente);
+                }
 
-                if (ps.executeUpdate() == 0) {
-                    throw new SQLException(
-                            "El pedido no existe o no puede editarse.");
+                try (PreparedStatement ps =
+                             conexion.prepareStatement(sql)) {
+
+                    ps.setString(1, cliente.getCodigo());
+
+                    asignarTipo(ps, pedido, 2);
+
+                    ps.setString(5, pedido.getCodigo());
+
+                    if (ps.executeUpdate() == 0) {
+
+                        throw new SQLException(
+                                "El pedido no existe o no puede editarse.");
+                    }
                 }
 
                 String eliminarDetalles = """
-                        DELETE FROM detalle_pedido
-                        WHERE codigo_pedido = ?
-                        """;
+                    DELETE FROM detalle_pedido
+                    WHERE codigo_pedido = ?
+                    """;
 
-                try (PreparedStatement psDetalles =
+                try (PreparedStatement ps =
                              conexion.prepareStatement(eliminarDetalles)) {
 
-                    psDetalles.setString(1, pedido.getCodigo());
-                    psDetalles.executeUpdate();
+                    ps.setString(1, pedido.getCodigo());
+                    ps.executeUpdate();
                 }
 
                 guardarDetalles(conexion, pedido);
@@ -380,8 +406,18 @@ public class PedidoDAOImpl implements PedidoDAO {
                 conexion.commit();
 
             } catch (SQLException | RuntimeException e) {
-                conexion.rollback();
+
+                try {
+                    conexion.rollback();
+                } catch (SQLException falloRollback) {
+                    e.addSuppressed(falloRollback);
+                }
+
                 throw e;
+            }
+
+            if (resolverCliente) {
+                pedido.setCliente(cliente);
             }
         }
     }
