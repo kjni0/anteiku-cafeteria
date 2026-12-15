@@ -1,0 +1,817 @@
+[1mdiff --git a/database/anteiku-sqlite.sql b/database/anteiku-sqlite.sql[m
+[1mindex 5f6937d..90cb5ce 100644[m
+[1m--- a/database/anteiku-sqlite.sql[m
+[1m+++ b/database/anteiku-sqlite.sql[m
+[36m@@ -10,10 +10,22 @@[m [mCREATE TABLE IF NOT EXISTS cliente ([m
+ );[m
+ [m
+ CREATE TABLE IF NOT EXISTS producto ([m
+[31m-    codigo TEXT NOT NULL PRIMARY KEY CHECK (length(trim(codigo)) BETWEEN 1 AND 20),[m
+[31m-    nombre TEXT NOT NULL CHECK (length(trim(nombre)) BETWEEN 1 AND 100),[m
+[31m-    categoria TEXT NOT NULL CHECK (length(trim(categoria)) BETWEEN 1 AND 50),[m
+[31m-    precio INTEGER NOT NULL CHECK (typeof(precio) = 'integer' AND precio BETWEEN 1 AND 2147483647)[m
+[32m+[m[32m    codigo TEXT NOT NULL PRIMARY KEY[m
+[32m+[m[32m        CHECK (length(trim(codigo)) BETWEEN 1 AND 20),[m
+[32m+[m
+[32m+[m[32m    nombre TEXT NOT NULL[m
+[32m+[m[32m        CHECK (length(trim(nombre)) BETWEEN 1 AND 100),[m
+[32m+[m
+[32m+[m[32m    categoria TEXT NOT NULL[m
+[32m+[m[32m        CHECK (length(trim(categoria)) BETWEEN 1 AND 50),[m
+[32m+[m
+[32m+[m[32m    precio INTEGER NOT NULL[m
+[32m+[m[32m        CHECK (typeof(precio) = 'integer'[m
+[32m+[m[32m            AND precio BETWEEN 1 AND 2147483647),[m
+[32m+[m
+[32m+[m[32m    precio_grande INTEGER NOT NULL[m
+[32m+[m[32m        CHECK (typeof(precio_grande) = 'integer'[m
+[32m+[m[32m            AND precio_grande BETWEEN 1 AND 2147483647)[m
+ );[m
+ [m
+ CREATE TABLE IF NOT EXISTS pedido ([m
+[36m@@ -21,35 +33,41 @@[m [mCREATE TABLE IF NOT EXISTS pedido ([m
+     codigo_cliente TEXT NOT NULL,[m
+     fecha TEXT NOT NULL CHECK (length(trim(fecha)) > 0), -- ISO-8601 desde Java[m
+     estado TEXT NOT NULL DEFAULT 'PENDIENTE'[m
+[31m-        CHECK (estado IN ('PENDIENTE', 'EN_PREPARACION', 'LISTO', 'ENTREGADO')),[m
+[32m+[m[32m      CHECK (estado IN ('PENDIENTE', 'EN_PREPARACION', 'LISTO', 'ENTREGADO')),[m
+     tipo TEXT NOT NULL CHECK (tipo IN ('LOCAL', 'PARA_LLEVAR')),[m
+     numero_mesa INTEGER,[m
+     nombre_retiro TEXT,[m
+     CONSTRAINT fk_pedido_cliente FOREIGN KEY (codigo_cliente)[m
+[31m-        REFERENCES cliente (codigo),[m
+[32m+[m[32m      REFERENCES cliente (codigo),[m
+     CONSTRAINT ck_pedido_tipo_datos CHECK ([m
+[31m-        (tipo = 'LOCAL' AND numero_mesa IS NOT NULL[m
+[31m-            AND typeof(numero_mesa) = 'integer'[m
+[31m-            AND numero_mesa BETWEEN 1 AND 2147483647[m
+[31m-            AND nombre_retiro IS NULL)[m
+[31m-        OR[m
+[31m-        (tipo = 'PARA_LLEVAR' AND numero_mesa IS NULL[m
+[31m-            AND nombre_retiro IS NOT NULL[m
+[31m-            AND length(trim(nombre_retiro)) BETWEEN 1 AND 100)[m
+[31m-    )[m
+[32m+[m[32m      (tipo = 'LOCAL' AND numero_mesa IS NOT NULL[m
+[32m+[m[32m          AND typeof(numero_mesa) = 'integer'[m
+[32m+[m[32m          AND numero_mesa BETWEEN 1 AND 2147483647[m
+[32m+[m[32m          AND nombre_retiro IS NULL)[m
+[32m+[m[32m          OR[m
+[32m+[m[32m      (tipo = 'PARA_LLEVAR' AND numero_mesa IS NULL[m
+[32m+[m[32m          AND nombre_retiro IS NOT NULL[m
+[32m+[m[32m          AND length(trim(nombre_retiro)) BETWEEN 1 AND 100)[m
+[32m+[m[32m      )[m
+ );[m
+ [m
+ CREATE TABLE IF NOT EXISTS detalle_pedido ([m
+     id_detalle INTEGER PRIMARY KEY,[m
+     codigo_pedido TEXT NOT NULL,[m
+     codigo_producto TEXT NOT NULL,[m
+[31m-    cantidad INTEGER NOT NULL CHECK (typeof(cantidad) = 'integer' AND cantidad BETWEEN 1 AND 2147483647),[m
+[31m-    precio_unitario INTEGER NOT NULL CHECK (typeof(precio_unitario) = 'integer' AND precio_unitario BETWEEN 1 AND 2147483647),[m
+[32m+[m[32m    cantidad INTEGER NOT NULL[m
+[32m+[m[32m      CHECK (typeof(cantidad) = 'integer'[m
+[32m+[m[32m          AND cantidad BETWEEN 1 AND 2147483647),[m
+[32m+[m[32m    precio_unitario INTEGER NOT NULL[m
+[32m+[m[32m      CHECK (typeof(precio_unitario) = 'integer'[m
+[32m+[m[32m          AND precio_unitario BETWEEN 1 AND 2147483647),[m
+[32m+[m[32m    tamano_ml INTEGER CHECK (tamano_ml IN (250, 350)),[m
+     CONSTRAINT fk_detalle_pedido FOREIGN KEY (codigo_pedido)[m
+[31m-        REFERENCES pedido (codigo) ON DELETE CASCADE,[m
+[32m+[m[32m      REFERENCES pedido (codigo) ON DELETE CASCADE,[m
+     CONSTRAINT fk_detalle_producto FOREIGN KEY (codigo_producto)[m
+[31m-        REFERENCES producto (codigo),[m
+[31m-    CONSTRAINT ck_detalle_subtotal CHECK (cantidad * precio_unitario <= 2147483647)[m
+[32m+[m[32m      REFERENCES producto (codigo),[m
+[32m+[m[32m    CONSTRAINT ck_detalle_subtotal[m
+[32m+[m[32m      CHECK (cantidad * precio_unitario <= 2147483647)[m
+ );[m
+ [m
+ CREATE INDEX IF NOT EXISTS ix_pedido_cliente ON pedido (codigo_cliente);[m
+[36m@@ -60,4 +78,23 @@[m [mCREATE INDEX IF NOT EXISTS ix_detalle_producto ON detalle_pedido (codigo_product[m
+ -- DAO/Repository debe controlar las transiciones de estado, edicion y[m
+ -- eliminacion de pendientes, pedidos con detalles y total sin desbordamiento.[m
+ -- Las operaciones que afectan pedido y detalles deben ser transaccionales.[m
+[31m--- Cafes del menu. Si el codigo ya existe, actualiza nombre y precio.[m
+[32m+[m[32m-- Productos iniciales del menú ANTEIKU[m
+[32m+[m[32mINSERT INTO producto[m
+[32m+[m[32m(codigo, nombre, categoria, precio, precio_grande)[m
+[32m+[m[32mVALUES[m
+[32m+[m[32m    ('CAF01', 'Espresso', 'Cafe', 1800, 2200),[m
+[32m+[m[32m    ('CAF02', 'Americano', 'Cafe', 2000, 2500),[m
+[32m+[m[32m    ('CAF03', 'Cortado', 'Cafe', 2200, 2700),[m
+[32m+[m[32m    ('CAF04', 'Cappuccino', 'Cafe', 2800, 3500),[m
+[32m+[m[32m    ('CAF05', 'Latte', 'Cafe', 2800, 3500),[m
+[32m+[m[32m    ('CAF06', 'Flat White', 'Cafe', 3000, 3700),[m
+[32m+[m[32m    ('CAF07', 'Mocaccino', 'Cafe', 3200, 3900),[m
+[32m+[m[32m    ('CAF08', 'Iced Latte', 'Cafe', 3200, 3900),[m
+[32m+[m[32m    ('CAF09', 'Cold Brew', 'Cafe', 3500, 4200),[m
+[32m+[m[32m    ('CAF10', 'Caramel Macchiato', 'Cafe', 3600, 4300)[m
+[32m+[m
+[32m+[m[32mON CONFLICT(codigo) DO UPDATE SET[m
+[32m+[m[32m                                  nombre = excluded.nombre,[m
+[32m+[m[32m                                  categoria = excluded.categoria,[m
+[32m+[m[32m                                  precio = excluded.precio,[m
+[32m+[m[32m                                  precio_grande = excluded.precio_grande;[m
+\ No newline at end of file[m
+[1mdiff --git a/src/main/java/cl/duoc/anteiku/controller/AnteikuController.java b/src/main/java/cl/duoc/anteiku/controller/AnteikuController.java[m
+[1mindex c077608..1102abd 100644[m
+[1m--- a/src/main/java/cl/duoc/anteiku/controller/AnteikuController.java[m
+[1m+++ b/src/main/java/cl/duoc/anteiku/controller/AnteikuController.java[m
+[36m@@ -16,7 +16,6 @@[m [mimport java.sql.SQLException;[m
+ [m
+ public class AnteikuController {[m
+ [m
+[31m-    // Cada nombre debe ser igual al fx:id de main.fxml[m
+     @FXML private ComboBox<Producto> cmbCafe;[m
+     @FXML private Spinner<Integer> spnCantidad;[m
+     @FXML private ImageView imgCafe;[m
+[36m@@ -26,23 +25,30 @@[m [mpublic class AnteikuController {[m
+     @FXML private TextField txtTelefono;[m
+     @FXML private TextField txtDireccion;[m
+     @FXML private ComboBox<String> cmbTamano;[m
+[32m+[m[32m    @FXML private ComboBox<String> cmbTipoPedido;[m
+[32m+[m[32m    @FXML private TextField txtMesa;[m
+[32m+[m[32m    @FXML private Label lblDireccion;[m
+[32m+[m[32m    @FXML private Label lblMesa;[m
+ [m
+     private final ProductoRepository productoRepository = new ProductoRepository();[m
+ [m
+[32m+[m
+     @FXML[m
+     private void initialize() {[m
+[31m-[m
+         spnCantidad.setValueFactory([m
+                 new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 20, 1));[m
+[31m-[m
+[31m-        // Los tamaños estarán disponibles al seleccionar un café.[m
+[32m+[m[32m        // Configuración del tipo de pedido.[m
+[32m+[m[32m        cmbTipoPedido.getItems().setAll("En local", "A domicilio");[m
+[32m+[m[32m        cmbTipoPedido.setValue("En local");[m
+[32m+[m[32m        cmbTipoPedido.valueProperty().addListener([m
+[32m+[m[32m                (observado, anterior, nuevo) -> actualizarCamposTipoPedido()[m
+[32m+[m[32m        );[m
+[32m+[m[32m        actualizarCamposTipoPedido();[m
+         cmbTamano.getItems().setAll([m
+                 "Pequeño (250 ml)",[m
+                 "Grande (350 ml)"[m
+         );[m
+[31m-[m
+         cmbTamano.setDisable(true);[m
+[31m-[m
+         cmbCafe.valueProperty().addListener([m
+                 (observado, anterior, nuevo) -> {[m
+                     mostrarImagen(nuevo);[m
+[36m@@ -65,6 +71,7 @@[m [mpublic class AnteikuController {[m
+         cargarProductos();[m
+     }[m
+ [m
+[32m+[m
+     private void cargarProductos() {[m
+         try {[m
+             cmbCafe.getItems().setAll(productoRepository.listarTodos());[m
+[36m@@ -135,15 +142,31 @@[m [mpublic class AnteikuController {[m
+ [m
+     @FXML[m
+     private void limpiar() {[m
+[32m+[m
+         txtNombre.clear();[m
+         txtTelefono.clear();[m
+         txtDireccion.clear();[m
+[32m+[m[32m        txtMesa.clear();[m
+[32m+[m[32m        cmbTipoPedido.setValue("En local");[m
+         cmbCafe.setValue(null);[m
+[31m-        cmbTamano.setValue(null);[m
+[31m-        cmbTamano.setDisable(true);[m
+         spnCantidad.getValueFactory().setValue(1);[m
+         imgCafe.setImage(null);[m
+         lblError.setText("");[m
+     }[m
+[31m-[m
+[32m+[m[32m    private void actualizarCamposTipoPedido() {[m
+[32m+[m[32m        boolean esLocal = "En local".equals(cmbTipoPedido.getValue());[m
+[32m+[m[32m        txtDireccion.setVisible(!esLocal);[m
+[32m+[m[32m        txtDireccion.setManaged(!esLocal);[m
+[32m+[m[32m        lblDireccion.setVisible(!esLocal);[m
+[32m+[m[32m        lblDireccion.setManaged(!esLocal);[m
+[32m+[m[32m        txtMesa.setVisible(esLocal);[m
+[32m+[m[32m        txtMesa.setManaged(esLocal);[m
+[32m+[m[32m        lblMesa.setVisible(esLocal);[m
+[32m+[m[32m        lblMesa.setManaged(esLocal);[m
+[32m+[m[32m        if (esLocal) {[m
+[32m+[m[32m            txtDireccion.clear();[m
+[32m+[m[32m        } else {[m
+[32m+[m[32m            txtMesa.clear();[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+ }[m
+\ No newline at end of file[m
+[1mdiff --git a/src/main/java/cl/duoc/anteiku/dao/PedidoDAOImpl.java b/src/main/java/cl/duoc/anteiku/dao/PedidoDAOImpl.java[m
+[1mindex daad224..73a64f2 100644[m
+[1m--- a/src/main/java/cl/duoc/anteiku/dao/PedidoDAOImpl.java[m
+[1m+++ b/src/main/java/cl/duoc/anteiku/dao/PedidoDAOImpl.java[m
+[36m@@ -59,11 +59,11 @@[m [mpublic class PedidoDAOImpl implements PedidoDAO {[m
+                                  Pedido pedido) throws SQLException {[m
+ [m
+         String sql = """[m
+[31m-                INSERT INTO detalle_pedido[m
+[31m-                (codigo_pedido, codigo_producto,[m
+[31m-                 cantidad, precio_unitario)[m
+[31m-                VALUES (?, ?, ?, ?)[m
+[31m-                """;[m
+[32m+[m[32m            INSERT INTO detalle_pedido[m
+[32m+[m[32m            (codigo_pedido, codigo_producto,[m
+[32m+[m[32m             cantidad, precio_unitario, tamano_ml)[m
+[32m+[m[32m            VALUES (?, ?, ?, ?, ?)[m
+[32m+[m[32m            """;[m
+ [m
+         try (PreparedStatement ps =[m
+                      conexion.prepareStatement(sql)) {[m
+[36m@@ -78,6 +78,12 @@[m [mpublic class PedidoDAOImpl implements PedidoDAO {[m
+                 ps.setInt(3, detalle.getCantidad());[m
+                 ps.setInt(4, detalle.getPrecioUnitario());[m
+ [m
+[32m+[m[32m                if (detalle.getTamanoMl() == null) {[m
+[32m+[m[32m                    ps.setNull(5, Types.INTEGER);[m
+[32m+[m[32m                } else {[m
+[32m+[m[32m                    ps.setInt(5, detalle.getTamanoMl());[m
+[32m+[m[32m                }[m
+[32m+[m
+                 ps.addBatch();[m
+             }[m
+ [m
+[36m@@ -242,14 +248,15 @@[m [mpublic class PedidoDAOImpl implements PedidoDAO {[m
+         List<DetallePedido> detalles = new ArrayList<>();[m
+ [m
+         String sql = """[m
+[31m-                SELECT d.cantidad, d.precio_unitario,[m
+[31m-                       p.codigo, p.nombre, p.categoria[m
+[31m-                FROM detalle_pedido d[m
+[31m-                INNER JOIN producto p[m
+[31m-                    ON d.codigo_producto = p.codigo[m
+[31m-                WHERE d.codigo_pedido = ?[m
+[31m-                ORDER BY d.id_detalle[m
+[31m-                """;[m
+[32m+[m[32m            SELECT d.cantidad, d.precio_unitario, d.tamano_ml,[m
+[32m+[m[32m                   p.codigo, p.nombre, p.categoria,[m
+[32m+[m[32m                   p.precio, p.precio_grande[m
+[32m+[m[32m            FROM detalle_pedido d[m
+[32m+[m[32m            INNER JOIN producto p[m
+[32m+[m[32m                ON d.codigo_producto = p.codigo[m
+[32m+[m[32m            WHERE d.codigo_pedido = ?[m
+[32m+[m[32m            ORDER BY d.id_detalle[m
+[32m+[m[32m            """;[m
+ [m
+         try (PreparedStatement ps =[m
+                      conexion.prepareStatement(sql)) {[m
+[36m@@ -264,12 +271,20 @@[m [mpublic class PedidoDAOImpl implements PedidoDAO {[m
+                             rs.getString("codigo"),[m
+                             rs.getString("nombre"),[m
+                             rs.getString("categoria"),[m
+[31m-                            rs.getInt("precio_unitario")[m
+[32m+[m[32m                            rs.getInt("precio"),[m
+[32m+[m[32m                            rs.getInt("precio_grande")[m
+                     );[m
+ [m
+[32m+[m[32m                    int tamano = rs.getInt("tamano_ml");[m
+[32m+[m
+[32m+[m[32m                    Integer tamanoMl = rs.wasNull()[m
+[32m+[m[32m                            ? null : tamano;[m
+[32m+[m
+                     detalles.add(new DetallePedido([m
+                             producto,[m
+[31m-                            rs.getInt("cantidad")[m
+[32m+[m[32m                            rs.getInt("cantidad"),[m
+[32m+[m[32m                            rs.getInt("precio_unitario"),[m
+[32m+[m[32m                            tamanoMl[m
+                     ));[m
+                 }[m
+             }[m
+[1mdiff --git a/src/main/java/cl/duoc/anteiku/database/InicializadorBD.java b/src/main/java/cl/duoc/anteiku/database/InicializadorBD.java[m
+[1mindex 612ec22..5a287fe 100644[m
+[1m--- a/src/main/java/cl/duoc/anteiku/database/InicializadorBD.java[m
+[1m+++ b/src/main/java/cl/duoc/anteiku/database/InicializadorBD.java[m
+[36m@@ -57,6 +57,7 @@[m [mpublic class InicializadorBD {[m
+ [m
+                     statement.execute(sql);[m
+                 }[m
+[32m+[m[32m                asegurarColumnaTamano(conexion);[m
+ [m
+                 conexion.commit();[m
+ [m
+[36m@@ -94,4 +95,28 @@[m [mpublic class InicializadorBD {[m
+             }[m
+         }[m
+     }[m
+[32m+[m[32m    private static void asegurarColumnaTamano(Connection conexion)[m
+[32m+[m[32m            throws SQLException {[m
+[32m+[m
+[32m+[m[32m        try (Statement consulta = conexion.createStatement();[m
+[32m+[m[32m             var rs = consulta.executeQuery([m
+[32m+[m[32m                     "PRAGMA table_info(detalle_pedido)")) {[m
+[32m+[m
+[32m+[m[32m            while (rs.next()) {[m
+[32m+[m
+[32m+[m[32m                if ("tamano_ml".equalsIgnoreCase(rs.getString("name"))) {[m
+[32m+[m[32m                    return;[m
+[32m+[m[32m                }[m
+[32m+[m[32m            }[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        try (Statement alter = conexion.createStatement()) {[m
+[32m+[m
+[32m+[m[32m            alter.execute("""[m
+[32m+[m[32m                ALTER TABLE detalle_pedido[m
+[32m+[m[32m                ADD COLUMN tamano_ml INTEGER[m
+[32m+[m[32m                CHECK (tamano_ml IN (250, 350))[m
+[32m+[m[32m                """);[m
+[32m+[m[32m        }[m
+[32m+[m[32m    }[m
+ }[m
+[1mdiff --git a/src/main/java/cl/duoc/anteiku/model/DetallePedido.java b/src/main/java/cl/duoc/anteiku/model/DetallePedido.java[m
+[1mindex e4d4a01..47faad9 100644[m
+[1m--- a/src/main/java/cl/duoc/anteiku/model/DetallePedido.java[m
+[1m+++ b/src/main/java/cl/duoc/anteiku/model/DetallePedido.java[m
+[36m@@ -1,4 +1,3 @@[m
+[31m-[m
+ package cl.duoc.anteiku.model;[m
+ [m
+ public class DetallePedido {[m
+[36m@@ -6,18 +5,35 @@[m [mpublic class DetallePedido {[m
+     private Producto producto;[m
+     private int cantidad;[m
+     private int precioUnitario;[m
+[32m+[m[32m    private final Integer tamanoMl;[m
+ [m
+     public DetallePedido(Producto producto, int cantidad) {[m
+[31m-        setProducto(producto);[m
+[31m-        setCantidad(cantidad);[m
+[31m-        setPrecioUnitario(producto.getPrecio());[m
+[32m+[m[32m        this(producto, cantidad,[m
+[32m+[m[32m                producto == null ? 0 : producto.getPrecio(), null);[m
+     }[m
+ [m
+     public DetallePedido(Producto producto, int cantidad,[m
+                          int precioUnitario) {[m
+[32m+[m[32m        this(producto, cantidad, precioUnitario, null);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public DetallePedido(Producto producto, int cantidad,[m
+[32m+[m[32m                         int precioUnitario, Integer tamanoMl) {[m
+[32m+[m
+         setProducto(producto);[m
+         setCantidad(cantidad);[m
+         setPrecioUnitario(precioUnitario);[m
+[32m+[m
+[32m+[m[32m        if (tamanoMl != null && tamanoMl != 250 && tamanoMl != 350) {[m
+[32m+[m[32m            throw new IllegalArgumentException([m
+[32m+[m[32m                    "El tamaño debe ser 250 o 350 ml.");[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        this.tamanoMl = tamanoMl;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    public Integer getTamanoMl() {[m
+[32m+[m[32m        return tamanoMl;[m
+     }[m
+ [m
+     public Producto getProducto() {[m
+[36m@@ -26,8 +42,10 @@[m [mpublic class DetallePedido {[m
+ [m
+     public void setProducto(Producto producto) {[m
+         if (producto == null) {[m
+[31m-            throw new IllegalArgumentException("Debe seleccionar un producto.");[m
+[32m+[m[32m            throw new IllegalArgumentException([m
+[32m+[m[32m                    "Debe seleccionar un producto.");[m
+         }[m
+[32m+[m
+         this.producto = producto;[m
+     }[m
+ [m
+[36m@@ -37,8 +55,10 @@[m [mpublic class DetallePedido {[m
+ [m
+     public void setCantidad(int cantidad) {[m
+         if (cantidad <= 0) {[m
+[31m-            throw new IllegalArgumentException("La cantidad debe ser mayor a cero.");[m
+[32m+[m[32m            throw new IllegalArgumentException([m
+[32m+[m[32m                    "La cantidad debe ser mayor a cero.");[m
+         }[m
+[32m+[m
+         this.cantidad = cantidad;[m
+     }[m
+ [m
+[36m@@ -48,8 +68,10 @@[m [mpublic class DetallePedido {[m
+ [m
+     public void setPrecioUnitario(int precioUnitario) {[m
+         if (precioUnitario <= 0) {[m
+[31m-            throw new IllegalArgumentException("El precio unitario debe ser mayor a cero.");[m
+[32m+[m[32m            throw new IllegalArgumentException([m
+[32m+[m[32m                    "El precio unitario debe ser mayor a cero.");[m
+         }[m
+[32m+[m
+         this.precioUnitario = precioUnitario;[m
+     }[m
+ [m
+[36m@@ -61,5 +83,4 @@[m [mpublic class DetallePedido {[m
+     public String toString() {[m
+         return producto.getNombre() + " x " + cantidad;[m
+     }[m
+[31m-}[m
+[31m-[m
+[32m+[m[32m}[m
+\ No newline at end of file[m
+[1mdiff --git a/src/main/java/cl/duoc/anteiku/model/Pedido.java b/src/main/java/cl/duoc/anteiku/model/Pedido.java[m
+[1mindex 605a615..37962f3 100644[m
+[1m--- a/src/main/java/cl/duoc/anteiku/model/Pedido.java[m
+[1m+++ b/src/main/java/cl/duoc/anteiku/model/Pedido.java[m
+[36m@@ -105,14 +105,17 @@[m [mpublic abstract class Pedido implements Calculable {[m
+     }[m
+ [m
+     private DetallePedido copiarDetalle(DetallePedido detalle) {[m
+[32m+[m
+         if (detalle == null) {[m
+[31m-            throw new IllegalArgumentException("El detalle no puede ser nulo.");[m
+[32m+[m[32m            throw new IllegalArgumentException([m
+[32m+[m[32m                    "El detalle no puede ser nulo.");[m
+         }[m
+ [m
+         return new DetallePedido([m
+                 detalle.getProducto(),[m
+                 detalle.getCantidad(),[m
+[31m-                detalle.getPrecioUnitario()[m
+[32m+[m[32m                detalle.getPrecioUnitario(),[m
+[32m+[m[32m                detalle.getTamanoMl()[m
+         );[m
+     }[m
+ [m
+[1mdiff --git a/src/main/java/cl/duoc/anteiku/model/PedidoParaLlevar.java b/src/main/java/cl/duoc/anteiku/model/PedidoParaLlevar.java[m
+[1mindex 5f0ce35..8a56ff7 100644[m
+[1m--- a/src/main/java/cl/duoc/anteiku/model/PedidoParaLlevar.java[m
+[1m+++ b/src/main/java/cl/duoc/anteiku/model/PedidoParaLlevar.java[m
+[36m@@ -5,55 +5,72 @@[m [mimport java.time.LocalDateTime;[m
+ import java.util.List;[m
+ [m
+ public class PedidoParaLlevar extends Pedido {[m
+[31m-    private static final int CARGO_EMBALAJE = 500;[m
+ [m
+[31m-    private String nombreRetiro;[m
+[32m+[m[32m    public static final int CARGO_DESPACHO = 1000;[m
+[32m+[m
+[32m+[m[32m    private String direccion;[m
+ [m
+     public PedidoParaLlevar(String codigo, Cliente cliente,[m
+[31m-                            String nombreRetiro) {[m
+[32m+[m[32m                            String direccion) {[m
+ [m
+         super(codigo, cliente);[m
+[31m-        this.nombreRetiro = validarNombreRetiro(nombreRetiro);[m
+[32m+[m[32m        this.direccion = validarDireccion(direccion);[m
+     }[m
+[31m-[m
+     public PedidoParaLlevar(String codigo, Cliente cliente,[m
+[31m-                            LocalDateTime fecha, EstadoPedido estado,[m
+[32m+[m[32m                            LocalDateTime fecha,[m
+[32m+[m[32m                            EstadoPedido estado,[m
+                             List<DetallePedido> detalles,[m
+[31m-                            String nombreRetiro) {[m
+[32m+[m[32m                            String direccion) {[m
+ [m
+         super(codigo, cliente, fecha, estado, detalles);[m
+[31m-        this.nombreRetiro = validarNombreRetiro(nombreRetiro);[m
+[32m+[m[32m        this.direccion = validarDireccion(direccion);[m
+[32m+[m[32m    }[m
+[32m+[m[32m    public String getDireccion() {[m
+[32m+[m[32m        return direccion;[m
+     }[m
+ [m
+[32m+[m[32m    public void setDireccion(String direccion) {[m
+[32m+[m[32m        validarEdicion();[m
+[32m+[m[32m        this.direccion = validarDireccion(direccion);[m
+[32m+[m[32m    }[m
+     public String getNombreRetiro() {[m
+[31m-        return nombreRetiro;[m
+[32m+[m[32m        return direccion;[m
+     }[m
+ [m
+[31m-    public void setNombreRetiro(String nombreRetiro) {[m
+[31m-        validarEdicion();[m
+[31m-        this.nombreRetiro = validarNombreRetiro(nombreRetiro);[m
+[32m+[m[32m    public int getCargoDespacho() {[m
+[32m+[m[32m        return CARGO_DESPACHO;[m
+     }[m
+ [m
+     public int getCargoEmbalaje() {[m
+[31m-        return CARGO_EMBALAJE;[m
+[32m+[m[32m        return CARGO_DESPACHO;[m
+     }[m
+ [m
+[31m-    private String validarNombreRetiro(String nombreRetiro) {[m
+[32m+[m[32m    private String validarDireccion(String direccion) {[m
+[32m+[m
+[32m+[m[32m        if (direccion == null || direccion.isBlank()) {[m
+[32m+[m[32m            throw new IllegalArgumentException([m
+[32m+[m[32m                    "La dirección de entrega es obligatoria.");[m
+[32m+[m[32m        }[m
+ [m
+[31m-        if (nombreRetiro == null || nombreRetiro.isBlank()) {[m
+[31m-            throw new IllegalArgumentException("El nombre de retiro es obligatorio.");[m
+[32m+[m[32m        if (direccion.trim().length() > 100) {[m
+[32m+[m[32m            throw new IllegalArgumentException([m
+[32m+[m[32m                    "La dirección no puede superar 100 caracteres.");[m
+         }[m
+[31m-        return nombreRetiro.trim();[m
+[32m+[m
+[32m+[m[32m        return direccion.trim();[m
+     }[m
+ [m
+     @Override[m
+     public int calcularTotal() {[m
+[32m+[m
+         if (getDetalles().isEmpty()) {[m
+             return 0;[m
+         }[m
+ [m
+         return Math.addExact([m
+[31m-                calcularSubtotal(), CARGO_EMBALAJE);[m
+[32m+[m[32m                calcularSubtotal(),[m
+[32m+[m[32m                CARGO_DESPACHO[m
+[32m+[m[32m        );[m
+     }[m
+ [m
+     @Override[m
+[1mdiff --git a/src/main/resources/anteiku-sqlite.sql b/src/main/resources/anteiku-sqlite.sql[m
+[1mindex 4a6e376..4d36a44 100644[m
+[1m--- a/src/main/resources/anteiku-sqlite.sql[m
+[1m+++ b/src/main/resources/anteiku-sqlite.sql[m
+[36m@@ -55,13 +55,19 @@[m [mCREATE TABLE IF NOT EXISTS detalle_pedido ([m
+     id_detalle INTEGER PRIMARY KEY,[m
+     codigo_pedido TEXT NOT NULL,[m
+     codigo_producto TEXT NOT NULL,[m
+[31m-    cantidad INTEGER NOT NULL CHECK (typeof(cantidad) = 'integer' AND cantidad BETWEEN 1 AND 2147483647),[m
+[31m-    precio_unitario INTEGER NOT NULL CHECK (typeof(precio_unitario) = 'integer' AND precio_unitario BETWEEN 1 AND 2147483647),[m
+[32m+[m[32m    cantidad INTEGER NOT NULL[m
+[32m+[m[32m      CHECK (typeof(cantidad) = 'integer'[m
+[32m+[m[32m          AND cantidad BETWEEN 1 AND 2147483647),[m
+[32m+[m[32m    precio_unitario INTEGER NOT NULL[m
+[32m+[m[32m      CHECK (typeof(precio_unitario) = 'integer'[m
+[32m+[m[32m          AND precio_unitario BETWEEN 1 AND 2147483647),[m
+[32m+[m[32m    tamano_ml INTEGER CHECK (tamano_ml IN (250, 350)),[m
+     CONSTRAINT fk_detalle_pedido FOREIGN KEY (codigo_pedido)[m
+[31m-        REFERENCES pedido (codigo) ON DELETE CASCADE,[m
+[32m+[m[32m      REFERENCES pedido (codigo) ON DELETE CASCADE,[m
+     CONSTRAINT fk_detalle_producto FOREIGN KEY (codigo_producto)[m
+[31m-        REFERENCES producto (codigo),[m
+[31m-    CONSTRAINT ck_detalle_subtotal CHECK (cantidad * precio_unitario <= 2147483647)[m
+[32m+[m[32m      REFERENCES producto (codigo),[m
+[32m+[m[32m    CONSTRAINT ck_detalle_subtotal[m
+[32m+[m[32m      CHECK (cantidad * precio_unitario <= 2147483647)[m
+ );[m
+ [m
+ CREATE INDEX IF NOT EXISTS ix_pedido_cliente ON pedido (codigo_cliente);[m
+[1mdiff --git a/src/main/resources/cl/duoc/anteiku/view/main.fxml b/src/main/resources/cl/duoc/anteiku/view/main.fxml[m
+[1mindex 2726f78..af07de5 100644[m
+[1m--- a/src/main/resources/cl/duoc/anteiku/view/main.fxml[m
+[1m+++ b/src/main/resources/cl/duoc/anteiku/view/main.fxml[m
+[36m@@ -45,7 +45,6 @@[m
+         </VBox>[m
+     </center>[m
+ [m
+[31m-    <!-- Derecha: el formulario y la imagen -->[m
+     <right>[m
+         <VBox styleClass="panel" alignment="TOP_CENTER" spacing="10" prefWidth="360">[m
+             <padding><Insets topRightBottomLeft="14"/></padding>[m
+[36m@@ -56,28 +55,59 @@[m
+             </StackPane>[m
+             <Label fx:id="lblPrecio" text="Precio estimado: $0" styleClass="precio"/>[m
+ [m
+[32m+[m
+             <GridPane hgap="8" vgap="8" alignment="CENTER">[m
+[31m-                <Label text="Nombre" GridPane.rowIndex="0"/>[m
+[31m-                <TextField fx:id="txtNombre" GridPane.rowIndex="0" GridPane.columnIndex="1"/>[m
+ [m
+[31m-                <Label text="Teléfono" GridPane.rowIndex="1"/>[m
+[31m-                <TextField fx:id="txtTelefono" GridPane.rowIndex="1" GridPane.columnIndex="1"/>[m
+[32m+[m[32m                <Label text="Modalidad" GridPane.rowIndex="0"/>[m
+[32m+[m[32m                <ComboBox fx:id="cmbTipoPedido"[m
+[32m+[m[32m                          maxWidth="Infinity"[m
+[32m+[m[32m                          GridPane.rowIndex="0"[m
+[32m+[m[32m                          GridPane.columnIndex="1"/>[m
+[32m+[m[32m                <Label text="Nombre" GridPane.rowIndex="1"/>[m
+[32m+[m[32m                <TextField fx:id="txtNombre"[m
+[32m+[m[32m                           GridPane.rowIndex="1"[m
+[32m+[m[32m                           GridPane.columnIndex="1"/>[m
+[32m+[m
+[32m+[m[32m                <Label text="Teléfono" GridPane.rowIndex="2"/>[m
+[32m+[m[32m                <TextField fx:id="txtTelefono"[m
+[32m+[m[32m                           GridPane.rowIndex="2"[m
+[32m+[m[32m                           GridPane.columnIndex="1"/>[m
+[32m+[m[32m                <Label fx:id="lblDireccion"[m
+[32m+[m[32m                       text="Dirección"[m
+[32m+[m[32m                       GridPane.rowIndex="3"/>[m
+[32m+[m[32m                <TextField fx:id="txtDireccion"[m
+[32m+[m[32m                           promptText="Dirección de entrega"[m
+[32m+[m[32m                           GridPane.rowIndex="3"[m
+[32m+[m[32m                           GridPane.columnIndex="1"/>[m
+[32m+[m[32m                <Label fx:id="lblMesa"[m
+[32m+[m[32m                       text="Número de mesa"[m
+[32m+[m[32m                       GridPane.rowIndex="4"/>[m
+ [m
+[31m-                <Label text="Dirección" GridPane.rowIndex="2"/>[m
+[31m-                <TextField fx:id="txtDireccion" GridPane.rowIndex="2" GridPane.columnIndex="1"/>[m
+[32m+[m[32m                <TextField fx:id="txtMesa"[m
+[32m+[m[32m                           promptText="Ej: 4"[m
+[32m+[m[32m                           GridPane.rowIndex="4"[m
+[32m+[m[32m                           GridPane.columnIndex="1"/>[m
+ [m
+[31m-                <Label text="Café" GridPane.rowIndex="3"/>[m
+[31m-                <ComboBox fx:id="cmbCafe" maxWidth="Infinity"[m
+[31m-                          GridPane.rowIndex="3" GridPane.columnIndex="1"/>[m
+[32m+[m[32m                <Label text="Café" GridPane.rowIndex="5"/>[m
+[32m+[m[32m                <ComboBox fx:id="cmbCafe"[m
+[32m+[m[32m                          maxWidth="Infinity"[m
+[32m+[m[32m                          GridPane.rowIndex="5"[m
+[32m+[m[32m                          GridPane.columnIndex="1"/>[m
+ [m
+[31m-                <Label text="Tamaño" GridPane.rowIndex="4"/>[m
+[31m-                <ComboBox fx:id="cmbTamano" maxWidth="Infinity"[m
+[31m-                          GridPane.rowIndex="4" GridPane.columnIndex="1"/>[m
+[32m+[m[32m                <Label text="Tamaño" GridPane.rowIndex="6"/>[m
+[32m+[m[32m                <ComboBox fx:id="cmbTamano"[m
+[32m+[m[32m                          maxWidth="Infinity"[m
+[32m+[m[32m                          GridPane.rowIndex="6"[m
+[32m+[m[32m                          GridPane.columnIndex="1"/>[m
+[32m+[m
+[32m+[m[32m                <Label text="Cantidad" GridPane.rowIndex="7"/>[m
+[32m+[m[32m                <Spinner fx:id="spnCantidad"[m
+[32m+[m[32m                         GridPane.rowIndex="7"[m
+[32m+[m[32m                         GridPane.columnIndex="1"/>[m
+ [m
+[31m-                <Label text="Cantidad" GridPane.rowIndex="5"/>[m
+[31m-                <Spinner fx:id="spnCantidad" GridPane.rowIndex="5" GridPane.columnIndex="1"/>[m
+             </GridPane>[m
+ [m
+[32m+[m
+             <Label fx:id="lblError" styleClass="error"/>[m
+ [m
+             <HBox alignment="CENTER" spacing="10">[m
+[1mdiff --git a/src/test/java/cl/duoc/anteiku/model/PedidoTest.java b/src/test/java/cl/duoc/anteiku/model/PedidoTest.java[m
+[1mindex a982477..102878a 100644[m
+[1m--- a/src/test/java/cl/duoc/anteiku/model/PedidoTest.java[m
+[1m+++ b/src/test/java/cl/duoc/anteiku/model/PedidoTest.java[m
+[36m@@ -1,4 +1,3 @@[m
+[31m-[m
+ package cl.duoc.anteiku.model;[m
+ [m
+ import org.junit.jupiter.api.Test;[m
+[36m@@ -14,41 +13,47 @@[m [mpublic class PedidoTest {[m
+     private final Producto cafe =[m
+             new Producto("PRO-001", "Cappuccino", "Cafe", 2500);[m
+ [m
+[31m-    private final Producto pastel =[m
+[31m-            new Producto("PRO-002", "Cheesecake", "Pasteleria", 3500);[m
+[32m+[m[32m    private final Producto latte =[m
+[32m+[m[32m            new Producto("PRO-002", "Latte", "Cafe", 3500);[m
+ [m
+     @Test[m
+     void calcularPedidoLocal() {[m
+[32m+[m
+         Pedido pedido = new PedidoLocal("PED-001", cliente, 1);[m
+ [m
+         pedido.agregarDetalle(cafe, 2);[m
+[31m-        pedido.agregarDetalle(pastel, 1);[m
+[32m+[m[32m        pedido.agregarDetalle(latte, 1);[m
+ [m
+[32m+[m[32m        assertEquals(8500, pedido.calcularSubtotal());[m
+         assertEquals(8500, pedido.calcularTotal());[m
+     }[m
+ [m
+     @Test[m
+     void calcularPedidoParaLlevar() {[m
+[32m+[m
+         Pedido pedido = new PedidoParaLlevar([m
+[31m-                "PED-002", cliente, "Juan");[m
+[32m+[m[32m                "PED-002", cliente, "Av. Santiago 123");[m
+ [m
+         pedido.agregarDetalle(cafe, 2);[m
+[31m-        pedido.agregarDetalle(pastel, 1);[m
+[32m+[m[32m        pedido.agregarDetalle(latte, 1);[m
+ [m
+[31m-        assertEquals(9000, pedido.calcularTotal());[m
+[32m+[m[32m        assertEquals(8500, pedido.calcularSubtotal());[m
+[32m+[m[32m        assertEquals(9500, pedido.calcularTotal());[m
+     }[m
+ [m
+     @Test[m
+     void comprobarPolimorfismo() {[m
+[31m-        Pedido local = new PedidoLocal("PED-003", cliente, 2);[m
+ [m
+[31m-        Pedido retiro = new PedidoParaLlevar([m
+[31m-                "PED-004", cliente, "Juan");[m
+[32m+[m[32m        Pedido local = new PedidoLocal([m
+[32m+[m[32m                "PED-003", cliente, 2);[m
+[32m+[m
+[32m+[m[32m        Pedido domicilio = new PedidoParaLlevar([m
+[32m+[m[32m                "PED-004", cliente, "Av. Santiago 123");[m
+ [m
+         local.agregarDetalle(cafe, 1);[m
+[31m-        retiro.agregarDetalle(cafe, 1);[m
+[32m+[m[32m        domicilio.agregarDetalle(cafe, 1);[m
+ [m
+[31m-        List<Pedido> pedidos = List.of(local, retiro);[m
+[32m+[m[32m        List<Pedido> pedidos = List.of(local, domicilio);[m
+ [m
+         int total = 0;[m
+ [m
+[36m@@ -56,11 +61,12 @@[m [mpublic class PedidoTest {[m
+             total += pedido.calcularTotal();[m
+         }[m
+ [m
+[31m-        assertEquals(5500, total);[m
+[32m+[m[32m        assertEquals(6000, total);[m
+     }[m
+ [m
+     @Test[m
+     void validarCantidadIncorrecta() {[m
+[32m+[m
+         assertThrows(IllegalArgumentException.class, () -> {[m
+             new DetallePedido(cafe, 0);[m
+         });[m
+[36m@@ -68,13 +74,15 @@[m [mpublic class PedidoTest {[m
+ [m
+     @Test[m
+     void validarPrecioIncorrecto() {[m
+[32m+[m
+         assertThrows(IllegalArgumentException.class, () -> {[m
+[31m-            new Producto("PRO-003", "Latte", "Cafe", -1000);[m
+[32m+[m[32m            new Producto("PRO-003", "Americano", "Cafe", -1000);[m
+         });[m
+     }[m
+ [m
+     @Test[m
+     void comprobarAvanceDeEstados() {[m
+[32m+[m
+         Pedido pedido = new PedidoLocal("PED-005", cliente, 3);[m
+ [m
+         pedido.agregarDetalle(cafe, 1);[m
+[36m@@ -96,6 +104,7 @@[m [mpublic class PedidoTest {[m
+ [m
+     @Test[m
+     void impedirEdicionDurantePreparacion() {[m
+[32m+[m
+         Pedido pedido = new PedidoLocal("PED-006", cliente, 4);[m
+ [m
+         pedido.agregarDetalle(cafe, 1);[m
+[36m@@ -105,15 +114,51 @@[m [mpublic class PedidoTest {[m
+         assertFalse(pedido.puedeEliminar());[m
+ [m
+         assertThrows(IllegalStateException.class, () -> {[m
+[31m-            pedido.agregarDetalle(pastel, 1);[m
+[32m+[m[32m            pedido.agregarDetalle(latte, 1);[m
+         });[m
+     }[m
+ [m
+     @Test[m
+     void impedirPreparacionDePedidoVacio() {[m
+[32m+[m
+         Pedido pedido = new PedidoLocal("PED-007", cliente, 5);[m
+ [m
+         assertThrows(IllegalStateException.class,[m
+                 pedido::avanzarEstado);[m
+     }[m
+[31m-}[m
+[32m+[m
+[32m+[m[32m    @Test[m
+[32m+[m[32m    void conservarTamanoAlCopiarDetalle() {[m
+[32m+[m
+[32m+[m[32m        Pedido pedido = new PedidoLocal("PED-008", cliente, 1);[m
+[32m+[m
+[32m+[m[32m        pedido.agregarDetalle([m
+[32m+[m[32m                new DetallePedido(cafe, 2, 3500, 350));[m
+[32m+[m
+[32m+[m[32m        assertEquals(350,[m
+[32m+[m[32m                pedido.getDetalles().get(0).getTamanoMl().intValue());[m
+[32m+[m
+[32m+[m[32m        assertEquals(7000, pedido.calcularTotal());[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Test[m
+[32m+[m[32m    void validarTamanoIncorrecto() {[m
+[32m+[m
+[32m+[m[32m        assertThrows(IllegalArgumentException.class, () -> {[m
+[32m+[m[32m            new DetallePedido(cafe, 1, 2500, 500);[m
+[32m+[m[32m        });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    @Test[m
+[32m+[m[32m    void comprobarDespachoConCafeGrande() {[m
+[32m+[m
+[32m+[m[32m        Pedido pedido = new PedidoParaLlevar([m
+[32m+[m[32m                "PED-009", cliente, "Av. Santiago 123");[m
+[32m+[m
+[32m+[m[32m        pedido.agregarDetalle([m
+[32m+[m[32m                new DetallePedido(cafe, 2, 3500, 350));[m
+[32m+[m
+[32m+[m[32m        assertEquals(7000, pedido.calcularSubtotal());[m
+[32m+[m[32m        assertEquals(8000, pedido.calcularTotal());[m
+[32m+[m[32m    }[m
+[32m+[m[32m}[m
+\ No newline at end of file[m
