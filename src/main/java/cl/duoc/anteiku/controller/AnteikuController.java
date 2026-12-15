@@ -53,19 +53,49 @@ public class AnteikuController {
         }
     }
 
+
     private void mostrarImagen(Producto producto) {
+
         imgCafe.setImage(null);
+
         if (producto == null) {
             return;
         }
 
-        String ruta = "/cl/duoc/anteiku/images/" + producto.getCodigo() + ".png";
+        String nombreImagen = switch (producto.getCodigo()) {
+            case "CAF01" -> "espresso.jpg";
+            case "CAF02" -> "americano.jpeg";
+            case "CAF03" -> "cortado.jpg";
+            case "CAF04" -> "cappuccino.jpg";
+            case "CAF05" -> "latte.jpg";
+            case "CAF06" -> "flat.jpg";
+            case "CAF07" -> "mocaccino.jpg";
+            case "CAF08" -> "iced.jpg";
+            case "CAF09" -> "cold.jpg";
+            case "CAF10" -> "caramel.jpg";
+            default -> null;
+        };
+
+        if (nombreImagen == null) {
+            return;
+        }
+
+        String ruta = "/cl/duoc/anteiku/images/" + nombreImagen;
+
         InputStream archivo = getClass().getResourceAsStream(ruta);
 
         if (archivo != null) {
-            imgCafe.setImage(new Image(archivo));
+            try (archivo) {
+                imgCafe.setImage(new Image(archivo));
+            } catch (Exception e) {
+                lblError.setText("No se pudo cargar la imagen.");
+                e.printStackTrace();
+            }
+        } else {
+            lblError.setText("No se encontró: " + nombreImagen);
         }
     }
+
 
     private void actualizarPrecio() {
         Producto producto = cmbCafe.getValue();

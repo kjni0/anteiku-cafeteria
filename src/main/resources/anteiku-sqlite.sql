@@ -60,3 +60,19 @@ CREATE INDEX IF NOT EXISTS ix_detalle_producto ON detalle_pedido (codigo_product
 -- DAO/Repository debe controlar las transiciones de estado, edicion y
 -- eliminacion de pendientes, pedidos con detalles y total sin desbordamiento.
 -- Las operaciones que afectan pedido y detalles deben ser transaccionales.
+-- Productos iniciales del menú ANTEIKU
+INSERT INTO producto (codigo, nombre, categoria, precio) VALUES
+    ('CAF01', 'Espresso', 'Cafe', 1800),
+    ('CAF02', 'Americano', 'Cafe', 2000),
+    ('CAF03', 'Cortado', 'Cafe', 2200),
+    ('CAF04', 'Cappuccino', 'Cafe', 2800),
+    ('CAF05', 'Latte', 'Cafe', 2800),
+    ('CAF06', 'Flat White', 'Cafe', 3000),
+    ('CAF07', 'Mocaccino', 'Cafe', 3200),
+    ('CAF08', 'Iced Latte', 'Cafe', 3200),
+    ('CAF09', 'Cold Brew', 'Cafe', 3500),
+    ('CAF10', 'Caramel Macchiato', 'Cafe', 3600)
+ON CONFLICT(codigo) DO UPDATE SET
+    nombre = excluded.nombre,
+    categoria = excluded.categoria,
+    precio = excluded.precio;
