@@ -463,4 +463,32 @@ public class AnteikuController {
             e.printStackTrace();
         }
     }
+    @FXML
+    private void avanzarEstado() {
+        lblError.setText("");
+        lblMensaje.setText("");
+        Pedido seleccionado =
+                tablaPedidos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            lblError.setText("Selecciona un pedido de la tabla.");
+            return;
+        }
+        if (seleccionado.getEstado() == EstadoPedido.ENTREGADO) {
+            lblError.setText("El pedido ya fue entregado.");
+            return;
+        }
+        try {
+            pedidoRepository.avanzarEstado(
+                    seleccionado.getCodigo());
+            lblMensaje.setText(
+                    "Estado del pedido actualizado correctamente.");
+            recargarPedidos();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            lblError.setText(e.getMessage());
+        } catch (SQLException e) {
+            lblError.setText(
+                    "No se pudo actualizar el estado del pedido.");
+            e.printStackTrace();
+        }
+    }
 }
