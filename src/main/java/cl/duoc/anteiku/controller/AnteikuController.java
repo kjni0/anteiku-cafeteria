@@ -1,6 +1,8 @@
 package cl.duoc.anteiku.controller;
 
-import cl.duoc.anteiku.model.Producto;
+import cl.duoc.anteiku.model.*;
+import cl.duoc.anteiku.repository.PedidoRepository;
+import java.util.UUID;
 import cl.duoc.anteiku.repository.ProductoRepository;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -28,10 +30,13 @@ public class AnteikuController {
     @FXML private ComboBox<String> cmbTipoPedido;
     @FXML private TextField txtMesa;
     @FXML private Label lblDireccion;
+    @FXML private Label lblMensaje;
     @FXML private Label lblMesa;
 
     private final ProductoRepository productoRepository = new ProductoRepository();
 
+    private final PedidoRepository pedidoRepository =
+            new PedidoRepository();
 
     @FXML
     private void initialize() {
@@ -41,7 +46,10 @@ public class AnteikuController {
         cmbTipoPedido.getItems().setAll("En local", "A domicilio");
         cmbTipoPedido.setValue("En local");
         cmbTipoPedido.valueProperty().addListener(
-                (observado, anterior, nuevo) -> actualizarCamposTipoPedido()
+                (observado, anterior, nuevo) -> {
+                    actualizarCamposTipoPedido();
+                    actualizarPrecio();
+                }
         );
         actualizarCamposTipoPedido();
         cmbTamano.getItems().setAll(
@@ -121,25 +129,206 @@ public class AnteikuController {
     }
 
 
-    private void actualizarPrecio() {
-        Producto producto = cmbCafe.getValue();
-        String tamano = cmbTamano.getValue();
-        int total = 0;
-        if (producto != null && tamano != null) {
-            int precio;
-            if (tamano.startsWith("Grande")) {
-                precio = producto.getPrecioGrande();
-            } else {
-                precio = producto.getPrecio();
-            }
-            total = Math.multiplyExact(
-                    precio,
-                    spnCantidad.getValue()
-            );
+    private int precioUnitario(Producto producto, String tamano) {
+
+        if ("Grande (350 ml)".equals(tamano)) {
+            return producto.getPrecioGrande();
         }
-        lblPrecio.setText("Precio estimado: $" + total);
+
+        return producto.getPrecio();
     }
 
+    private void actualizarPrecio() {
+
+        Producto producto = cmbCafe.getValue();
+        String tamano = cmbTamano.getValue();
+
+        long total = 0;
+
+        if (producto != null && tamano != null
+                && spnCantidad.getValue() != null) {
+
+            total = (long) precioUnitario(producto, tamano)
+                    * spnCantidad.getValue();
+
+            if ("A domicilio".equals(cmbTipoPedido.getValue())) {
+
+                total += PedidoParaLlevar.CARGO_DESPACHO;
+            }
+        }
+
+        lblPrecio.setText("Precio estimado: $" + total);
+    }
+    @FXML
+    private void guardarPedido() {
+
+        lblError.setText("");
+        lblMensaje.setText("");
+
+        Pedido pedido;
+        int total;
+
+        try {
+
+            String nombre = obligatorio(
+                    txtNombre.getText(), "nombre", 100);
+
+            String telefono = obligatorio(
+                    txtTelefono.getText(), "teléfono", 20);
+
+            if (!telefono.matches("[+0-9 ()-]+")
+                    || !telefono.matches(".*[0-9].*")) {
+
+                throw new IllegalArgumentException(
+                        "Ingresa un teléfono válido.");
+            }
+
+            Producto cafe = cmbCafe.getValue();
+
+            if (cafe == null) {
+
+                throw new IllegalArgumentException(
+                        "Selecciona un café.");
+            }
+
+            String tamano = cmbTamano.getValue();
+
+            int mililitros;
+
+            if ("Pequeño (250 ml)".equals(tamano)) {
+
+                mililitros = 250;
+
+            } else if ("Grande (350 ml)".equals(tamano)) {
+
+                mililitros = 350;
+
+            } else {
+
+                throw new IllegalArgumentException(
+                        "Selecciona un tamaño.");
+            }
+
+            Integer cantidad = spnCantidad.getValue();
+
+            if (cantidad == null || cantidad < 1 || cantidad > 20) {
+
+                throw new IllegalArgumentException(
+                        "La cantidad debe estar entre 1 y 20.");
+            }
+
+            Cliente cliente = new Cliente(
+                    generarCodigo("CLI-"),
+                    nombre,
+                    telefono
+            );
+
+            String codigo = generarCodigo("PED-");
+
+            String modalidad = cmbTipoPedido.getValue();
+
+            if ("En local".equals(modalidad)) {
+
+                int mesa;
+
+                try {
+
+                    mesa = Integer.parseInt(
+                            txtMesa.getText().trim());
+
+                } catch (NumberFormatException e) {
+
+                    throw new IllegalArgumentException(
+                            "Ingresa un número de mesa entero.");
+                }
+
+                pedido = new PedidoLocal(
+                        codigo, cliente, mesa);
+
+            } else if ("A domicilio".equals(modalidad)) {
+
+                String direccion = obligatorio(
+                        txtDireccion.getText(), "dirección", 100);
+
+                pedido = new PedidoParaLlevar(
+                        codigo, cliente, direccion);
+
+            } else {
+
+                throw new IllegalArgumentException(
+                        "Selecciona la modalidad del pedido.");
+            }
+
+            DetallePedido detalle = new DetallePedido(
+                    cafe,
+                    cantidad,
+                    precioUnitario(cafe, tamano),
+                    mililitros
+            );
+
+            pedido.agregarDetalle(detalle);
+
+            total = pedido.calcularTotal();
+
+            pedidoRepository.registrarConCliente(pedido);
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            lblError.setText(e.getMessage());
+            return;
+
+        } catch (ArithmeticException e) {
+
+            lblError.setText(
+                    "El total supera el límite permitido.");
+
+            return;
+
+        } catch (SQLException e) {
+
+            lblError.setText(
+                    "No se pudo guardar el pedido. Revisa la consola.");
+
+            e.printStackTrace();
+            return;
+        }
+
+        limpiar();
+
+        lblMensaje.setText(
+                "Pedido " + pedido.getCodigo()
+                        + " guardado. Total: $" + total);
+    }
+    private String obligatorio(String valor,
+                               String campo,
+                               int maximo) {
+
+        String limpio = valor == null ? "" : valor.trim();
+
+        if (limpio.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Ingresa " + campo + ".");
+        }
+
+        if (limpio.length() > maximo) {
+
+            throw new IllegalArgumentException(
+                    "El campo " + campo
+                            + " admite hasta " + maximo
+                            + " caracteres.");
+        }
+
+        return limpio;
+    }
+
+    private String generarCodigo(String prefijo) {
+
+        return prefijo + UUID.randomUUID()
+                .toString()
+                .replace("-", "")
+                .substring(0, 16);
+    }
     @FXML
     private void limpiar() {
 
@@ -147,11 +336,20 @@ public class AnteikuController {
         txtTelefono.clear();
         txtDireccion.clear();
         txtMesa.clear();
+
         cmbTipoPedido.setValue("En local");
         cmbCafe.setValue(null);
+        cmbTamano.setValue(null);
+        cmbTamano.setDisable(true);
+
         spnCantidad.getValueFactory().setValue(1);
+
         imgCafe.setImage(null);
+
         lblError.setText("");
+        lblMensaje.setText("Listo para recibir pedidos.");
+
+        actualizarPrecio();
     }
     private void actualizarCamposTipoPedido() {
         boolean esLocal = "En local".equals(cmbTipoPedido.getValue());

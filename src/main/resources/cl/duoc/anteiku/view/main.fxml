@@ -13,14 +13,13 @@
     <top>
         <HBox styleClass="encabezado" alignment="CENTER_LEFT" spacing="12">
             <padding><Insets topRightBottomLeft="14"/></padding>
-            <Label text="Anteiku · Pedidos a domicilio" styleClass="titulo"/>
+            <Label text="Anteiku · Gestión de pedidos" styleClass="titulo"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="lblTotalPedidos" text="Pedidos: 0" styleClass="contador"/>
             <Label fx:id="lblValorTotal" text="Valor total: $0" styleClass="contador"/>
         </HBox>
     </top>
 
-    <!-- Centro: la tabla de pedidos -->
     <center>
         <VBox styleClass="panel" spacing="10">
             <padding><Insets topRightBottomLeft="14"/></padding>
@@ -108,11 +107,11 @@
             </GridPane>
 
 
-            <Label fx:id="lblError" styleClass="error"/>
+            <Label fx:id="lblError" styleClass="error" wrapText="true"/>
 
             <HBox alignment="CENTER" spacing="10">
                 <Button fx:id="btnLimpiar" text="Limpiar" onAction="#limpiar"/>
-                <Button fx:id="btnGuardar" text="Guardar pedido" styleClass="boton-principal"/>
+                <Button fx:id="btnGuardar" text="Guardar pedido" onAction="#guardarPedido" styleClass="boton-principal"/>
             </HBox>
         </VBox>
     </right>
