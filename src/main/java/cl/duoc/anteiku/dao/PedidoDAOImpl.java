@@ -14,6 +14,20 @@ public class PedidoDAOImpl implements PedidoDAO {
     @Override
     public void registrar(Pedido pedido) throws SQLException {
 
+        registrarTransaccional(pedido, false);
+    }
+
+    @Override
+    public void registrarConCliente(Pedido pedido)
+            throws SQLException {
+
+        registrarTransaccional(pedido, true);
+    }
+
+    private void registrarTransaccional(
+            Pedido pedido, boolean resolverCliente)
+            throws SQLException {
+
         validarDetalles(pedido);
 
         if (pedido.getEstado() != EstadoPedido.PENDIENTE) {
@@ -22,35 +36,56 @@ public class PedidoDAOImpl implements PedidoDAO {
         }
 
         String sql = """
-                INSERT INTO pedido
-                (codigo, codigo_cliente, fecha, estado,
-                 tipo, numero_mesa, nombre_retiro)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """;
+            INSERT INTO pedido
+            (codigo, codigo_cliente, fecha, estado,
+             tipo, numero_mesa, nombre_retiro)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            """;
 
         try (Connection conexion = ConexionBD.conectar()) {
 
             conexion.setAutoCommit(false);
 
-            try (PreparedStatement ps =
-                         conexion.prepareStatement(sql)) {
+            Cliente cliente = pedido.getCliente();
 
-                ps.setString(1, pedido.getCodigo());
-                ps.setString(2, pedido.getCliente().getCodigo());
-                ps.setString(3, pedido.getFecha().toString());
-                ps.setString(4, pedido.getEstado().name());
+            try {
 
-                asignarTipo(ps, pedido, 5);
+                if (resolverCliente) {
 
-                ps.executeUpdate();
+                    cliente = new ClienteDAOImpl()
+                            .obtenerORegistrar(conexion, cliente);
+                }
+
+                try (PreparedStatement ps =
+                             conexion.prepareStatement(sql)) {
+
+                    ps.setString(1, pedido.getCodigo());
+                    ps.setString(2, cliente.getCodigo());
+                    ps.setString(3, pedido.getFecha().toString());
+                    ps.setString(4, pedido.getEstado().name());
+
+                    asignarTipo(ps, pedido, 5);
+
+                    ps.executeUpdate();
+                }
 
                 guardarDetalles(conexion, pedido);
 
                 conexion.commit();
 
             } catch (SQLException | RuntimeException e) {
-                conexion.rollback();
+
+                try {
+                    conexion.rollback();
+                } catch (SQLException falloRollback) {
+                    e.addSuppressed(falloRollback);
+                }
+
                 throw e;
+            }
+
+            if (resolverCliente) {
+                pedido.setCliente(cliente);
             }
         }
     }

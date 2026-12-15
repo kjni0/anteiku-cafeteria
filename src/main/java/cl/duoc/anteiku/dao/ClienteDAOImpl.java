@@ -16,13 +16,20 @@ public class ClienteDAOImpl implements ClienteDAO {
     @Override
     public void registrar(Cliente cliente) throws SQLException {
 
-        String sql = """
-                INSERT INTO cliente (codigo, nombre, telefono)
-                VALUES (?, ?, ?)
-                """;
+        try (Connection conexion = ConexionBD.conectar()) {
+            registrar(conexion, cliente);
+        }
+    }
 
-        try (Connection conexion = ConexionBD.conectar();
-             PreparedStatement ps = conexion.prepareStatement(sql)) {
+    void registrar(Connection conexion, Cliente cliente)
+            throws SQLException {
+
+        String sql = """
+            INSERT INTO cliente (codigo, nombre, telefono)
+            VALUES (?, ?, ?)
+            """;
+
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
 
             ps.setString(1, cliente.getCodigo());
             ps.setString(2, cliente.getNombre());
@@ -30,6 +37,38 @@ public class ClienteDAOImpl implements ClienteDAO {
 
             ps.executeUpdate();
         }
+    }
+
+    Cliente obtenerORegistrar(Connection conexion, Cliente candidato)
+            throws SQLException {
+
+        String sql = """
+            SELECT codigo, nombre, telefono
+            FROM cliente
+            WHERE trim(telefono) = ?
+            ORDER BY codigo
+            """;
+        try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+
+            ps.setString(1, candidato.getTelefono());
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    Cliente existente = convertirCliente(rs);
+
+                    if (existente.getNombre()
+                            .equalsIgnoreCase(candidato.getNombre())) {
+
+                        return existente;
+                    }
+                }
+            }
+        }
+        registrar(conexion, candidato);
+
+        return candidato;
     }
 
     @Override

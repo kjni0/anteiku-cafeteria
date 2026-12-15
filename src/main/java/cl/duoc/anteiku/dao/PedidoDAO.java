@@ -9,6 +9,7 @@ import java.util.List;
 
 public interface PedidoDAO {
     void registrar(Pedido pedido) throws SQLException;
+    void registrarConCliente(Pedido pedido) throws SQLException;
     Pedido buscarPorCodigo(String codigo) throws SQLException;
     List<Pedido> listarTodos() throws SQLException;
     void actualizar(Pedido pedido) throws SQLException;

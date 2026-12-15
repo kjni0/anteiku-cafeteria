@@ -179,7 +179,81 @@ public class PedidoDAOTest {
 
         System.out.println("Rollback de pedido exitoso.");
     }
+    @Test
+    void comprobarRegistroYReutilizacionCliente() throws Exception {
 
+        Cliente nuevo = new Cliente(
+                "NVO-" + sufijo,
+                "Cliente " + sufijo,
+                "987654321"
+        );
+
+        Pedido local = new PedidoLocal(codigoLocal, nuevo, 2);
+
+        local.agregarDetalle(
+                new DetallePedido(producto, 2, 3500, 350));
+
+        pedidos.registrarConCliente(local);
+
+        assertNotNull(clientes.buscarPorCodigo(nuevo.getCodigo()));
+
+        Cliente repetido = new Cliente(
+                "REP-" + sufijo,
+                nuevo.getNombre(),
+                nuevo.getTelefono()
+        );
+
+        Pedido domicilio = new PedidoParaLlevar(
+                codigoRetiro, repetido, "Av. Santiago 123");
+
+        domicilio.agregarDetalle(
+                new DetallePedido(producto, 1, 2500, 250));
+
+        pedidos.registrarConCliente(domicilio);
+
+        Pedido guardado = pedidos.buscarPorCodigo(codigoRetiro);
+
+        assertNotNull(guardado);
+
+        assertEquals(nuevo.getCodigo(),
+                guardado.getCliente().getCodigo());
+
+        assertNull(clientes.buscarPorCodigo(repetido.getCodigo()));
+
+        assertEquals(250,
+                guardado.getDetalles().get(0).getTamanoMl().intValue());
+
+        assertEquals(3500, guardado.calcularTotal());
+    }
+
+    @Test
+    void comprobarRollbackClienteYPedido() throws Exception {
+
+        Cliente nuevo = new Cliente(
+                "NVO-" + sufijo,
+                "Cliente " + sufijo,
+                "987654321"
+        );
+
+        Pedido pedido = new PedidoLocal(codigoLocal, nuevo, 2);
+
+        Producto inexistente = new Producto(
+                "X-" + sufijo,
+                "Cafe inexistente",
+                "Cafe",
+                2000
+        );
+
+        pedido.agregarDetalle(producto, 1);
+        pedido.agregarDetalle(inexistente, 1);
+
+        assertThrows(SQLException.class,
+                () -> pedidos.registrarConCliente(pedido));
+
+        assertNull(pedidos.buscarPorCodigo(codigoLocal));
+
+        assertNull(clientes.buscarPorCodigo(nuevo.getCodigo()));
+    }
     @AfterEach
     void limpiarDatos() throws SQLException {
 
@@ -204,6 +278,13 @@ public class PedidoDAOTest {
 
             if (clientes.buscarPorCodigo(codigoCliente) != null) {
                 clientes.eliminar(codigoCliente);
+            }
+            if (clientes.buscarPorCodigo("NVO-" + sufijo) != null) {
+                clientes.eliminar("NVO-" + sufijo);
+            }
+
+            if (clientes.buscarPorCodigo("REP-" + sufijo) != null) {
+                clientes.eliminar("REP-" + sufijo);
             }
         }
     }

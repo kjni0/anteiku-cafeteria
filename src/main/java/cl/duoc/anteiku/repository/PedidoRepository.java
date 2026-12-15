@@ -32,6 +32,28 @@ public class PedidoRepository {
 
         pedidoDAO.registrar(pedido);
     }
+    public void registrarConCliente(Pedido pedido)
+            throws SQLException {
+
+        validarPedido(pedido);
+
+        var cliente = pedido.getCliente();
+
+        if (cliente.getNombre().length() > 100) {
+
+            throw new IllegalArgumentException(
+                    "El nombre no puede superar 100 caracteres.");
+        }
+
+        if (cliente.getTelefono().isBlank()
+                || cliente.getTelefono().length() > 20) {
+
+            throw new IllegalArgumentException(
+                    "El teléfono es obligatorio y admite hasta 20 caracteres.");
+        }
+
+        pedidoDAO.registrarConCliente(pedido);
+    }
 
     public Pedido buscarPorCodigo(String codigo)
             throws SQLException {
