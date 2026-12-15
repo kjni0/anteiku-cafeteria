@@ -65,7 +65,7 @@ public class PedidoDAOTest {
         pedidos.registrar(local);
 
         PedidoParaLlevar retiro = new PedidoParaLlevar(
-                codigoRetiro, cliente, "Juan");
+                codigoRetiro, cliente, "Av. Santiago 123");
 
         retiro.agregarDetalle(producto, 1);
         pedidos.registrar(retiro);
@@ -83,7 +83,7 @@ public class PedidoDAOTest {
         assertInstanceOf(PedidoParaLlevar.class, retiroGuardado);
 
         assertEquals(5000, localGuardado.calcularTotal());
-        assertEquals(3000, retiroGuardado.calcularTotal());
+        assertEquals(3500, retiroGuardado.calcularTotal());
 
         assertTrue(pedidos.listarTodos().stream()
                 .anyMatch(p -> p.getCodigo().equals(codigoLocal)));
