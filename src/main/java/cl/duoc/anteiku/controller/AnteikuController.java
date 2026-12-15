@@ -1,14 +1,88 @@
 package cl.duoc.anteiku.controller;
 
+import cl.duoc.anteiku.model.Producto;
+import cl.duoc.anteiku.repository.ProductoRepository;
 import javafx.fxml.FXML;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.SpinnerValueFactory;
+import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+
+import java.io.InputStream;
+import java.sql.SQLException;
 
 public class AnteikuController {
-    @FXML
-    private Label welcomeText;
+
+    // Cada nombre debe ser igual al fx:id de main.fxml
+    @FXML private ComboBox<Producto> cmbCafe;
+    @FXML private Spinner<Integer> spnCantidad;
+    @FXML private ImageView imgCafe;
+    @FXML private Label lblPrecio;
+    @FXML private Label lblError;
+    @FXML private TextField txtNombre;
+    @FXML private TextField txtTelefono;
+    @FXML private TextField txtDireccion;
+
+    private final ProductoRepository productoRepository = new ProductoRepository();
 
     @FXML
-    protected void onHelloButtonClick() {
-        welcomeText.setText("Welcome to JavaFX Application!");
+    private void initialize() {
+        spnCantidad.setValueFactory(
+                new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 20, 1));
+
+        cmbCafe.valueProperty().addListener((observado, anterior, nuevo) -> {
+            mostrarImagen(nuevo);
+            actualizarPrecio();
+        });
+
+        spnCantidad.valueProperty().addListener(
+                (observado, anterior, nuevo) -> actualizarPrecio());
+
+        cargarProductos();
+    }
+
+    private void cargarProductos() {
+        try {
+            cmbCafe.getItems().setAll(productoRepository.listarTodos());
+        } catch (SQLException e) {
+            lblError.setText("No se pudieron cargar los cafés.");
+            e.printStackTrace();
+        }
+    }
+
+    private void mostrarImagen(Producto producto) {
+        imgCafe.setImage(null);
+        if (producto == null) {
+            return;
+        }
+
+        String ruta = "/cl/duoc/anteiku/images/" + producto.getCodigo() + ".png";
+        InputStream archivo = getClass().getResourceAsStream(ruta);
+
+        if (archivo != null) {
+            imgCafe.setImage(new Image(archivo));
+        }
+    }
+
+    private void actualizarPrecio() {
+        Producto producto = cmbCafe.getValue();
+        int total = 0;
+        if (producto != null) {
+            total = producto.getPrecio() * spnCantidad.getValue();
+        }
+        lblPrecio.setText("Precio estimado: $" + total);
+    }
+
+    // Se ejecuta con el botón "Limpiar"
+    @FXML
+    private void limpiar() {
+        txtNombre.clear();
+        txtTelefono.clear();
+        txtDireccion.clear();
+        cmbCafe.setValue(null);   // el listener quita la imagen y el precio
+        spnCantidad.getValueFactory().setValue(1);
     }
 }
