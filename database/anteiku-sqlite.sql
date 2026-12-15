@@ -60,3 +60,4 @@ CREATE INDEX IF NOT EXISTS ix_detalle_producto ON detalle_pedido (codigo_product
 -- DAO/Repository debe controlar las transiciones de estado, edicion y
 -- eliminacion de pendientes, pedidos con detalles y total sin desbordamiento.
 -- Las operaciones que afectan pedido y detalles deben ser transaccionales.
+-- Cafes del menu. Si el codigo ya existe, actualiza nombre y precio.
