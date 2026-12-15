@@ -10,10 +10,22 @@ CREATE TABLE IF NOT EXISTS cliente (
 );
 
 CREATE TABLE IF NOT EXISTS producto (
-    codigo TEXT NOT NULL PRIMARY KEY CHECK (length(trim(codigo)) BETWEEN 1 AND 20),
-    nombre TEXT NOT NULL CHECK (length(trim(nombre)) BETWEEN 1 AND 100),
-    categoria TEXT NOT NULL CHECK (length(trim(categoria)) BETWEEN 1 AND 50),
-    precio INTEGER NOT NULL CHECK (typeof(precio) = 'integer' AND precio BETWEEN 1 AND 2147483647)
+    codigo TEXT NOT NULL PRIMARY KEY
+        CHECK (length(trim(codigo)) BETWEEN 1 AND 20),
+
+    nombre TEXT NOT NULL
+        CHECK (length(trim(nombre)) BETWEEN 1 AND 100),
+
+    categoria TEXT NOT NULL
+        CHECK (length(trim(categoria)) BETWEEN 1 AND 50),
+
+    precio INTEGER NOT NULL
+        CHECK (typeof(precio) = 'integer'
+            AND precio BETWEEN 1 AND 2147483647),
+
+    precio_grande INTEGER NOT NULL
+        CHECK (typeof(precio_grande) = 'integer'
+            AND precio_grande BETWEEN 1 AND 2147483647)
 );
 
 CREATE TABLE IF NOT EXISTS pedido (
@@ -61,18 +73,22 @@ CREATE INDEX IF NOT EXISTS ix_detalle_producto ON detalle_pedido (codigo_product
 -- eliminacion de pendientes, pedidos con detalles y total sin desbordamiento.
 -- Las operaciones que afectan pedido y detalles deben ser transaccionales.
 -- Productos iniciales del menú ANTEIKU
-INSERT INTO producto (codigo, nombre, categoria, precio) VALUES
-    ('CAF01', 'Espresso', 'Cafe', 1800),
-    ('CAF02', 'Americano', 'Cafe', 2000),
-    ('CAF03', 'Cortado', 'Cafe', 2200),
-    ('CAF04', 'Cappuccino', 'Cafe', 2800),
-    ('CAF05', 'Latte', 'Cafe', 2800),
-    ('CAF06', 'Flat White', 'Cafe', 3000),
-    ('CAF07', 'Mocaccino', 'Cafe', 3200),
-    ('CAF08', 'Iced Latte', 'Cafe', 3200),
-    ('CAF09', 'Cold Brew', 'Cafe', 3500),
-    ('CAF10', 'Caramel Macchiato', 'Cafe', 3600)
+INSERT INTO producto
+(codigo, nombre, categoria, precio, precio_grande)
+VALUES
+    ('CAF01', 'Espresso', 'Cafe', 1800, 2200),
+    ('CAF02', 'Americano', 'Cafe', 2000, 2500),
+    ('CAF03', 'Cortado', 'Cafe', 2200, 2700),
+    ('CAF04', 'Cappuccino', 'Cafe', 2800, 3500),
+    ('CAF05', 'Latte', 'Cafe', 2800, 3500),
+    ('CAF06', 'Flat White', 'Cafe', 3000, 3700),
+    ('CAF07', 'Mocaccino', 'Cafe', 3200, 3900),
+    ('CAF08', 'Iced Latte', 'Cafe', 3200, 3900),
+    ('CAF09', 'Cold Brew', 'Cafe', 3500, 4200),
+    ('CAF10', 'Caramel Macchiato', 'Cafe', 3600, 4300)
+
 ON CONFLICT(codigo) DO UPDATE SET
     nombre = excluded.nombre,
     categoria = excluded.categoria,
-    precio = excluded.precio;
+    precio = excluded.precio,
+    precio_grande = excluded.precio_grande;

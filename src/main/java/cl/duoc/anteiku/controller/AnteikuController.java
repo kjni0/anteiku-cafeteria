@@ -25,22 +25,43 @@ public class AnteikuController {
     @FXML private TextField txtNombre;
     @FXML private TextField txtTelefono;
     @FXML private TextField txtDireccion;
+    @FXML private ComboBox<String> cmbTamano;
 
     private final ProductoRepository productoRepository = new ProductoRepository();
 
     @FXML
     private void initialize() {
+
         spnCantidad.setValueFactory(
                 new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 20, 1));
 
-        cmbCafe.valueProperty().addListener((observado, anterior, nuevo) -> {
-            mostrarImagen(nuevo);
-            actualizarPrecio();
-        });
+        // Los tamaños estarán disponibles al seleccionar un café.
+        cmbTamano.getItems().setAll(
+                "Pequeño (250 ml)",
+                "Grande (350 ml)"
+        );
 
+        cmbTamano.setDisable(true);
+
+        cmbCafe.valueProperty().addListener(
+                (observado, anterior, nuevo) -> {
+                    mostrarImagen(nuevo);
+                    if (nuevo != null) {
+                        cmbTamano.setDisable(false);
+                        cmbTamano.setValue("Pequeño (250 ml)");
+                    } else {
+                        cmbTamano.setValue(null);
+                        cmbTamano.setDisable(true);
+                    }
+                    actualizarPrecio();
+                }
+        );
+        cmbTamano.valueProperty().addListener(
+                (observado, anterior, nuevo) -> actualizarPrecio()
+        );
         spnCantidad.valueProperty().addListener(
-                (observado, anterior, nuevo) -> actualizarPrecio());
-
+                (observado, anterior, nuevo) -> actualizarPrecio()
+        );
         cargarProductos();
     }
 
@@ -75,15 +96,11 @@ public class AnteikuController {
             case "CAF10" -> "caramel.jpg";
             default -> null;
         };
-
         if (nombreImagen == null) {
             return;
         }
-
         String ruta = "/cl/duoc/anteiku/images/" + nombreImagen;
-
         InputStream archivo = getClass().getResourceAsStream(ruta);
-
         if (archivo != null) {
             try (archivo) {
                 imgCafe.setImage(new Image(archivo));
@@ -99,20 +116,34 @@ public class AnteikuController {
 
     private void actualizarPrecio() {
         Producto producto = cmbCafe.getValue();
+        String tamano = cmbTamano.getValue();
         int total = 0;
-        if (producto != null) {
-            total = producto.getPrecio() * spnCantidad.getValue();
+        if (producto != null && tamano != null) {
+            int precio;
+            if (tamano.startsWith("Grande")) {
+                precio = producto.getPrecioGrande();
+            } else {
+                precio = producto.getPrecio();
+            }
+            total = Math.multiplyExact(
+                    precio,
+                    spnCantidad.getValue()
+            );
         }
         lblPrecio.setText("Precio estimado: $" + total);
     }
 
-    // Se ejecuta con el botón "Limpiar"
     @FXML
     private void limpiar() {
         txtNombre.clear();
         txtTelefono.clear();
         txtDireccion.clear();
-        cmbCafe.setValue(null);   // el listener quita la imagen y el precio
+        cmbCafe.setValue(null);
+        cmbTamano.setValue(null);
+        cmbTamano.setDisable(true);
         spnCantidad.getValueFactory().setValue(1);
+        imgCafe.setImage(null);
+        lblError.setText("");
     }
+
 }

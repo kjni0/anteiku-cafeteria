@@ -45,9 +45,17 @@ public class InicializadorBD {
 
                 for (String sentencia : script.split(";")) {
 
-                    if (!sentencia.isBlank()) {
-                        statement.execute(sentencia.trim());
+                    if (sentencia.isBlank()) {
+                        continue;
                     }
+
+                    String sql = sentencia.trim();
+
+                    if (sql.toUpperCase().startsWith("INSERT INTO PRODUCTO")) {
+                        asegurarColumnaPrecioGrande(conexion);
+                    }
+
+                    statement.execute(sql);
                 }
 
                 conexion.commit();
@@ -58,6 +66,31 @@ public class InicializadorBD {
             } catch (SQLException e) {
                 conexion.rollback();
                 throw e;
+            }
+        }
+    }
+    private static void asegurarColumnaPrecioGrande(
+            Connection conexion) throws SQLException {
+
+        boolean existe = false;
+
+        try (Statement consulta = conexion.createStatement();
+             var rs = consulta.executeQuery("PRAGMA table_info(producto)")) {
+
+            while (rs.next()) {
+                if ("precio_grande".equalsIgnoreCase(rs.getString("name"))) {
+                    existe = true;
+                    break;
+                }
+            }
+        }
+
+        if (!existe) {
+            try (Statement alter = conexion.createStatement()) {
+                alter.execute("""
+                    ALTER TABLE producto
+                    ADD COLUMN precio_grande INTEGER NOT NULL DEFAULT 2500
+                    """);
             }
         }
     }

@@ -17,9 +17,10 @@ public class ProductoDAOImpl implements ProductoDAO {
     public void registrar(Producto producto) throws SQLException {
 
         String sql = """
-                INSERT INTO producto (codigo, nombre, categoria, precio)
-                VALUES (?, ?, ?, ?)
-                """;
+            INSERT INTO producto
+            (codigo, nombre, categoria, precio, precio_grande)
+            VALUES (?, ?, ?, ?, ?)
+            """;
 
         try (Connection conexion = ConexionBD.conectar();
              PreparedStatement ps = conexion.prepareStatement(sql)) {
@@ -28,6 +29,7 @@ public class ProductoDAOImpl implements ProductoDAO {
             ps.setString(2, producto.getNombre());
             ps.setString(3, producto.getCategoria());
             ps.setInt(4, producto.getPrecio());
+            ps.setInt(5, producto.getPrecioGrande());
 
             ps.executeUpdate();
         }
@@ -77,10 +79,11 @@ public class ProductoDAOImpl implements ProductoDAO {
     public void actualizar(Producto producto) throws SQLException {
 
         String sql = """
-                UPDATE producto
-                SET nombre = ?, categoria = ?, precio = ?
-                WHERE codigo = ?
-                """;
+            UPDATE producto
+            SET nombre = ?, categoria = ?,
+                precio = ?, precio_grande = ?
+            WHERE codigo = ?
+            """;
 
         try (Connection conexion = ConexionBD.conectar();
              PreparedStatement ps = conexion.prepareStatement(sql)) {
@@ -88,7 +91,8 @@ public class ProductoDAOImpl implements ProductoDAO {
             ps.setString(1, producto.getNombre());
             ps.setString(2, producto.getCategoria());
             ps.setInt(3, producto.getPrecio());
-            ps.setString(4, producto.getCodigo());
+            ps.setInt(4, producto.getPrecioGrande());
+            ps.setString(5, producto.getCodigo());
 
             if (ps.executeUpdate() == 0) {
                 throw new SQLException("El producto no existe.");
@@ -118,7 +122,8 @@ public class ProductoDAOImpl implements ProductoDAO {
                 rs.getString("codigo"),
                 rs.getString("nombre"),
                 rs.getString("categoria"),
-                rs.getInt("precio")
+                rs.getInt("precio"),
+                rs.getInt("precio_grande")
         );
     }
 }
