@@ -59,11 +59,11 @@ public class PedidoDAOImpl implements PedidoDAO {
                                  Pedido pedido) throws SQLException {
 
         String sql = """
-                INSERT INTO detalle_pedido
-                (codigo_pedido, codigo_producto,
-                 cantidad, precio_unitario)
-                VALUES (?, ?, ?, ?)
-                """;
+            INSERT INTO detalle_pedido
+            (codigo_pedido, codigo_producto,
+             cantidad, precio_unitario, tamano_ml)
+            VALUES (?, ?, ?, ?, ?)
+            """;
 
         try (PreparedStatement ps =
                      conexion.prepareStatement(sql)) {
@@ -77,6 +77,12 @@ public class PedidoDAOImpl implements PedidoDAO {
 
                 ps.setInt(3, detalle.getCantidad());
                 ps.setInt(4, detalle.getPrecioUnitario());
+
+                if (detalle.getTamanoMl() == null) {
+                    ps.setNull(5, Types.INTEGER);
+                } else {
+                    ps.setInt(5, detalle.getTamanoMl());
+                }
 
                 ps.addBatch();
             }
@@ -242,14 +248,15 @@ public class PedidoDAOImpl implements PedidoDAO {
         List<DetallePedido> detalles = new ArrayList<>();
 
         String sql = """
-                SELECT d.cantidad, d.precio_unitario,
-                       p.codigo, p.nombre, p.categoria
-                FROM detalle_pedido d
-                INNER JOIN producto p
-                    ON d.codigo_producto = p.codigo
-                WHERE d.codigo_pedido = ?
-                ORDER BY d.id_detalle
-                """;
+            SELECT d.cantidad, d.precio_unitario, d.tamano_ml,
+                   p.codigo, p.nombre, p.categoria,
+                   p.precio, p.precio_grande
+            FROM detalle_pedido d
+            INNER JOIN producto p
+                ON d.codigo_producto = p.codigo
+            WHERE d.codigo_pedido = ?
+            ORDER BY d.id_detalle
+            """;
 
         try (PreparedStatement ps =
                      conexion.prepareStatement(sql)) {
@@ -264,12 +271,20 @@ public class PedidoDAOImpl implements PedidoDAO {
                             rs.getString("codigo"),
                             rs.getString("nombre"),
                             rs.getString("categoria"),
-                            rs.getInt("precio_unitario")
+                            rs.getInt("precio"),
+                            rs.getInt("precio_grande")
                     );
+
+                    int tamano = rs.getInt("tamano_ml");
+
+                    Integer tamanoMl = rs.wasNull()
+                            ? null : tamano;
 
                     detalles.add(new DetallePedido(
                             producto,
-                            rs.getInt("cantidad")
+                            rs.getInt("cantidad"),
+                            rs.getInt("precio_unitario"),
+                            tamanoMl
                     ));
                 }
             }

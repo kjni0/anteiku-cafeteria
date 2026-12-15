@@ -45,7 +45,6 @@
         </VBox>
     </center>
 
-    <!-- Derecha: el formulario y la imagen -->
     <right>
         <VBox styleClass="panel" alignment="TOP_CENTER" spacing="10" prefWidth="360">
             <padding><Insets topRightBottomLeft="14"/></padding>
@@ -56,27 +55,58 @@
             </StackPane>
             <Label fx:id="lblPrecio" text="Precio estimado: $0" styleClass="precio"/>
 
+
             <GridPane hgap="8" vgap="8" alignment="CENTER">
-                <Label text="Nombre" GridPane.rowIndex="0"/>
-                <TextField fx:id="txtNombre" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-                <Label text="Teléfono" GridPane.rowIndex="1"/>
-                <TextField fx:id="txtTelefono" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Modalidad" GridPane.rowIndex="0"/>
+                <ComboBox fx:id="cmbTipoPedido"
+                          maxWidth="Infinity"
+                          GridPane.rowIndex="0"
+                          GridPane.columnIndex="1"/>
+                <Label text="Nombre" GridPane.rowIndex="1"/>
+                <TextField fx:id="txtNombre"
+                           GridPane.rowIndex="1"
+                           GridPane.columnIndex="1"/>
 
-                <Label text="Dirección" GridPane.rowIndex="2"/>
-                <TextField fx:id="txtDireccion" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Teléfono" GridPane.rowIndex="2"/>
+                <TextField fx:id="txtTelefono"
+                           GridPane.rowIndex="2"
+                           GridPane.columnIndex="1"/>
+                <Label fx:id="lblDireccion"
+                       text="Dirección"
+                       GridPane.rowIndex="3"/>
+                <TextField fx:id="txtDireccion"
+                           promptText="Dirección de entrega"
+                           GridPane.rowIndex="3"
+                           GridPane.columnIndex="1"/>
+                <Label fx:id="lblMesa"
+                       text="Número de mesa"
+                       GridPane.rowIndex="4"/>
 
-                <Label text="Café" GridPane.rowIndex="3"/>
-                <ComboBox fx:id="cmbCafe" maxWidth="Infinity"
-                          GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <TextField fx:id="txtMesa"
+                           promptText="Ej: 4"
+                           GridPane.rowIndex="4"
+                           GridPane.columnIndex="1"/>
 
-                <Label text="Tamaño" GridPane.rowIndex="4"/>
-                <ComboBox fx:id="cmbTamano" maxWidth="Infinity"
-                          GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Café" GridPane.rowIndex="5"/>
+                <ComboBox fx:id="cmbCafe"
+                          maxWidth="Infinity"
+                          GridPane.rowIndex="5"
+                          GridPane.columnIndex="1"/>
 
-                <Label text="Cantidad" GridPane.rowIndex="5"/>
-                <Spinner fx:id="spnCantidad" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <Label text="Tamaño" GridPane.rowIndex="6"/>
+                <ComboBox fx:id="cmbTamano"
+                          maxWidth="Infinity"
+                          GridPane.rowIndex="6"
+                          GridPane.columnIndex="1"/>
+
+                <Label text="Cantidad" GridPane.rowIndex="7"/>
+                <Spinner fx:id="spnCantidad"
+                         GridPane.rowIndex="7"
+                         GridPane.columnIndex="1"/>
+
             </GridPane>
+
 
             <Label fx:id="lblError" styleClass="error"/>
 

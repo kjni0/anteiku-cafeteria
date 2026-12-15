@@ -57,6 +57,7 @@ public class InicializadorBD {
 
                     statement.execute(sql);
                 }
+                asegurarColumnaTamano(conexion);
 
                 conexion.commit();
 
@@ -92,6 +93,30 @@ public class InicializadorBD {
                     ADD COLUMN precio_grande INTEGER NOT NULL DEFAULT 2500
                     """);
             }
+        }
+    }
+    private static void asegurarColumnaTamano(Connection conexion)
+            throws SQLException {
+
+        try (Statement consulta = conexion.createStatement();
+             var rs = consulta.executeQuery(
+                     "PRAGMA table_info(detalle_pedido)")) {
+
+            while (rs.next()) {
+
+                if ("tamano_ml".equalsIgnoreCase(rs.getString("name"))) {
+                    return;
+                }
+            }
+        }
+
+        try (Statement alter = conexion.createStatement()) {
+
+            alter.execute("""
+                ALTER TABLE detalle_pedido
+                ADD COLUMN tamano_ml INTEGER
+                CHECK (tamano_ml IN (250, 350))
+                """);
         }
     }
 }

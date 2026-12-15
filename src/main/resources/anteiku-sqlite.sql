@@ -55,13 +55,19 @@ CREATE TABLE IF NOT EXISTS detalle_pedido (
     id_detalle INTEGER PRIMARY KEY,
     codigo_pedido TEXT NOT NULL,
     codigo_producto TEXT NOT NULL,
-    cantidad INTEGER NOT NULL CHECK (typeof(cantidad) = 'integer' AND cantidad BETWEEN 1 AND 2147483647),
-    precio_unitario INTEGER NOT NULL CHECK (typeof(precio_unitario) = 'integer' AND precio_unitario BETWEEN 1 AND 2147483647),
+    cantidad INTEGER NOT NULL
+      CHECK (typeof(cantidad) = 'integer'
+          AND cantidad BETWEEN 1 AND 2147483647),
+    precio_unitario INTEGER NOT NULL
+      CHECK (typeof(precio_unitario) = 'integer'
+          AND precio_unitario BETWEEN 1 AND 2147483647),
+    tamano_ml INTEGER CHECK (tamano_ml IN (250, 350)),
     CONSTRAINT fk_detalle_pedido FOREIGN KEY (codigo_pedido)
-        REFERENCES pedido (codigo) ON DELETE CASCADE,
+      REFERENCES pedido (codigo) ON DELETE CASCADE,
     CONSTRAINT fk_detalle_producto FOREIGN KEY (codigo_producto)
-        REFERENCES producto (codigo),
-    CONSTRAINT ck_detalle_subtotal CHECK (cantidad * precio_unitario <= 2147483647)
+      REFERENCES producto (codigo),
+    CONSTRAINT ck_detalle_subtotal
+      CHECK (cantidad * precio_unitario <= 2147483647)
 );
 
 CREATE INDEX IF NOT EXISTS ix_pedido_cliente ON pedido (codigo_cliente);

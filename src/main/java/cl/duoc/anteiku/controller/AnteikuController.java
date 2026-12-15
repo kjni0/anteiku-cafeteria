@@ -16,7 +16,6 @@ import java.sql.SQLException;
 
 public class AnteikuController {
 
-    // Cada nombre debe ser igual al fx:id de main.fxml
     @FXML private ComboBox<Producto> cmbCafe;
     @FXML private Spinner<Integer> spnCantidad;
     @FXML private ImageView imgCafe;
@@ -26,23 +25,30 @@ public class AnteikuController {
     @FXML private TextField txtTelefono;
     @FXML private TextField txtDireccion;
     @FXML private ComboBox<String> cmbTamano;
+    @FXML private ComboBox<String> cmbTipoPedido;
+    @FXML private TextField txtMesa;
+    @FXML private Label lblDireccion;
+    @FXML private Label lblMesa;
 
     private final ProductoRepository productoRepository = new ProductoRepository();
 
+
     @FXML
     private void initialize() {
-
         spnCantidad.setValueFactory(
                 new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 20, 1));
-
-        // Los tamaños estarán disponibles al seleccionar un café.
+        // Configuración del tipo de pedido.
+        cmbTipoPedido.getItems().setAll("En local", "A domicilio");
+        cmbTipoPedido.setValue("En local");
+        cmbTipoPedido.valueProperty().addListener(
+                (observado, anterior, nuevo) -> actualizarCamposTipoPedido()
+        );
+        actualizarCamposTipoPedido();
         cmbTamano.getItems().setAll(
                 "Pequeño (250 ml)",
                 "Grande (350 ml)"
         );
-
         cmbTamano.setDisable(true);
-
         cmbCafe.valueProperty().addListener(
                 (observado, anterior, nuevo) -> {
                     mostrarImagen(nuevo);
@@ -64,6 +70,7 @@ public class AnteikuController {
         );
         cargarProductos();
     }
+
 
     private void cargarProductos() {
         try {
@@ -135,15 +142,31 @@ public class AnteikuController {
 
     @FXML
     private void limpiar() {
+
         txtNombre.clear();
         txtTelefono.clear();
         txtDireccion.clear();
+        txtMesa.clear();
+        cmbTipoPedido.setValue("En local");
         cmbCafe.setValue(null);
-        cmbTamano.setValue(null);
-        cmbTamano.setDisable(true);
         spnCantidad.getValueFactory().setValue(1);
         imgCafe.setImage(null);
         lblError.setText("");
     }
-
+    private void actualizarCamposTipoPedido() {
+        boolean esLocal = "En local".equals(cmbTipoPedido.getValue());
+        txtDireccion.setVisible(!esLocal);
+        txtDireccion.setManaged(!esLocal);
+        lblDireccion.setVisible(!esLocal);
+        lblDireccion.setManaged(!esLocal);
+        txtMesa.setVisible(esLocal);
+        txtMesa.setManaged(esLocal);
+        lblMesa.setVisible(esLocal);
+        lblMesa.setManaged(esLocal);
+        if (esLocal) {
+            txtDireccion.clear();
+        } else {
+            txtMesa.clear();
+        }
+    }
 }

@@ -105,14 +105,17 @@ public abstract class Pedido implements Calculable {
     }
 
     private DetallePedido copiarDetalle(DetallePedido detalle) {
+
         if (detalle == null) {
-            throw new IllegalArgumentException("El detalle no puede ser nulo.");
+            throw new IllegalArgumentException(
+                    "El detalle no puede ser nulo.");
         }
 
         return new DetallePedido(
                 detalle.getProducto(),
                 detalle.getCantidad(),
-                detalle.getPrecioUnitario()
+                detalle.getPrecioUnitario(),
+                detalle.getTamanoMl()
         );
     }
 

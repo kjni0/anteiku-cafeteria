@@ -5,55 +5,72 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class PedidoParaLlevar extends Pedido {
-    private static final int CARGO_EMBALAJE = 500;
 
-    private String nombreRetiro;
+    public static final int CARGO_DESPACHO = 1000;
+
+    private String direccion;
 
     public PedidoParaLlevar(String codigo, Cliente cliente,
-                            String nombreRetiro) {
+                            String direccion) {
 
         super(codigo, cliente);
-        this.nombreRetiro = validarNombreRetiro(nombreRetiro);
+        this.direccion = validarDireccion(direccion);
     }
-
     public PedidoParaLlevar(String codigo, Cliente cliente,
-                            LocalDateTime fecha, EstadoPedido estado,
+                            LocalDateTime fecha,
+                            EstadoPedido estado,
                             List<DetallePedido> detalles,
-                            String nombreRetiro) {
+                            String direccion) {
 
         super(codigo, cliente, fecha, estado, detalles);
-        this.nombreRetiro = validarNombreRetiro(nombreRetiro);
+        this.direccion = validarDireccion(direccion);
+    }
+    public String getDireccion() {
+        return direccion;
     }
 
-    public String getNombreRetiro() {
-        return nombreRetiro;
-    }
-
-    public void setNombreRetiro(String nombreRetiro) {
+    public void setDireccion(String direccion) {
         validarEdicion();
-        this.nombreRetiro = validarNombreRetiro(nombreRetiro);
+        this.direccion = validarDireccion(direccion);
+    }
+    public String getNombreRetiro() {
+        return direccion;
+    }
+
+    public int getCargoDespacho() {
+        return CARGO_DESPACHO;
     }
 
     public int getCargoEmbalaje() {
-        return CARGO_EMBALAJE;
+        return CARGO_DESPACHO;
     }
 
-    private String validarNombreRetiro(String nombreRetiro) {
+    private String validarDireccion(String direccion) {
 
-        if (nombreRetiro == null || nombreRetiro.isBlank()) {
-            throw new IllegalArgumentException("El nombre de retiro es obligatorio.");
+        if (direccion == null || direccion.isBlank()) {
+            throw new IllegalArgumentException(
+                    "La dirección de entrega es obligatoria.");
         }
-        return nombreRetiro.trim();
+
+        if (direccion.trim().length() > 100) {
+            throw new IllegalArgumentException(
+                    "La dirección no puede superar 100 caracteres.");
+        }
+
+        return direccion.trim();
     }
 
     @Override
     public int calcularTotal() {
+
         if (getDetalles().isEmpty()) {
             return 0;
         }
 
         return Math.addExact(
-                calcularSubtotal(), CARGO_EMBALAJE);
+                calcularSubtotal(),
+                CARGO_DESPACHO
+        );
     }
 
     @Override
