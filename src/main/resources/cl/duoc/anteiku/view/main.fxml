@@ -6,8 +6,9 @@
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="cl.duoc.anteiku.controller.MainController"
             styleClass="ventana" stylesheets="@../css/style.css"
-            prefWidth="1100" prefHeight="650">
+            prefWidth="1100" prefHeight="680">
 
     <top>
         <HBox styleClass="encabezado" alignment="CENTER_LEFT" spacing="12">
@@ -19,6 +20,7 @@
         </HBox>
     </top>
 
+    <!-- Centro: la tabla de pedidos -->
     <center>
         <VBox styleClass="panel" spacing="10">
             <padding><Insets topRightBottomLeft="14"/></padding>
@@ -35,39 +37,60 @@
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                 </columnResizePolicy>
             </TableView>
+            <HBox alignment="CENTER" spacing="12">
+                <Button fx:id="btnAvanzar" text="Avanzar estado"/>
+                <Button fx:id="btnEditar" text="Editar"/>
+                <Button fx:id="btnEliminar" text="Eliminar" styleClass="boton-peligro"/>
+            </HBox>
         </VBox>
     </center>
 
+    <!-- Derecha: el formulario y la imagen -->
     <right>
-        <VBox styleClass="panel" alignment="CENTER" spacing="14" prefWidth="360">
+        <VBox styleClass="panel" alignment="TOP_CENTER" spacing="10" prefWidth="360">
             <padding><Insets topRightBottomLeft="14"/></padding>
-            <Label text="Vista previa" styleClass="subtitulo"/>
-            <StackPane styleClass="marco-imagen" prefWidth="260" prefHeight="260">
-                <ImageView fx:id="imgCafe" fitWidth="240" fitHeight="240" preserveRatio="true"/>
+            <Label text="Nuevo pedido" styleClass="subtitulo"/>
+
+            <StackPane styleClass="marco-imagen" minHeight="180" maxWidth="180">
+                <ImageView fx:id="imgCafe" fitWidth="160" fitHeight="160" preserveRatio="true"/>
             </StackPane>
-            <Label fx:id="lblNombreCafe" text="Sin pedido seleccionado"/>
-            <HBox alignment="CENTER" spacing="6">
-                <Label text="Recibido" styleClass="paso"/>
-                <Label text="→"/>
-                <Label text="Preparando" styleClass="paso"/>
-                <Label text="→"/>
-                <Label text="En camino" styleClass="paso"/>
-                <Label text="→"/>
-                <Label text="Entregado" styleClass="paso"/>
+            <Label fx:id="lblPrecio" text="Precio estimado: $0" styleClass="precio"/>
+
+            <GridPane hgap="8" vgap="8" alignment="CENTER">
+                <Label text="Nombre" GridPane.rowIndex="0"/>
+                <TextField fx:id="txtNombre" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                <Label text="Teléfono" GridPane.rowIndex="1"/>
+                <TextField fx:id="txtTelefono" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                <Label text="Dirección" GridPane.rowIndex="2"/>
+                <TextField fx:id="txtDireccion" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                <Label text="Café" GridPane.rowIndex="3"/>
+                <ComboBox fx:id="cmbCafe" maxWidth="Infinity"
+                          GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                <Label text="Tamaño" GridPane.rowIndex="4"/>
+                <ComboBox fx:id="cmbTamano" maxWidth="Infinity"
+                          GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                <Label text="Cantidad" GridPane.rowIndex="5"/>
+                <Spinner fx:id="spnCantidad" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <Label fx:id="lblError" styleClass="error"/>
+
+            <HBox alignment="CENTER" spacing="10">
+                <Button fx:id="btnLimpiar" text="Limpiar" onAction="#limpiar"/>
+                <Button fx:id="btnGuardar" text="Guardar pedido" styleClass="boton-principal"/>
             </HBox>
         </VBox>
     </right>
 
     <bottom>
-        <VBox alignment="CENTER" spacing="8">
-            <padding><Insets topRightBottomLeft="12"/></padding>
-            <HBox alignment="CENTER" spacing="12">
-                <Button fx:id="btnNuevo" text="Nuevo pedido" styleClass="boton-principal"/>
-                <Button fx:id="btnAvanzar" text="Avanzar estado"/>
-                <Button fx:id="btnEditar" text="Editar"/>
-                <Button fx:id="btnEliminar" text="Eliminar" styleClass="boton-peligro"/>
-            </HBox>
+        <HBox alignment="CENTER">
+            <padding><Insets topRightBottomLeft="8"/></padding>
             <Label fx:id="lblMensaje" text="Listo para recibir pedidos." styleClass="mensaje"/>
-        </VBox>
+        </HBox>
     </bottom>
 </BorderPane>

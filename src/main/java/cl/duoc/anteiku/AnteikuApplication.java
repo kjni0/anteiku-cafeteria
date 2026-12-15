@@ -18,11 +18,9 @@ public class AnteikuApplication extends Application {
             throw new IOException(
                     "No se pudo inicializar la base de datos.", e);
         }
-        FXMLLoader fxmlLoader = new FXMLLoader(AnteikuApplication.class.getResource("anteiku-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 320, 240);
-        stage.setTitle("Hello!");
-        stage.setScene(scene);
-        stage.show();
+        FXMLLoader fxmlLoader = new FXMLLoader(AnteikuApplication.class.getResource("view/main.fxml"));
+        Scene scene = new Scene(fxmlLoader.load());
+        stage.setTitle("Anteiku");
 
 
     }
