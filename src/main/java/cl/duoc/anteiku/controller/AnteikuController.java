@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
-
+import javafx.scene.control.Button;
 import java.io.InputStream;
 import java.sql.SQLException;
 
@@ -48,6 +48,14 @@ public class AnteikuController {
     @FXML private Label lblTotalPedidos;
     @FXML private Label lblValorTotal;
     @FXML private Label lblMesa;
+    @FXML private Button btnGuardar;
+    @FXML private Button btnLimpiar;
+    @FXML private Button btnAvanzar;
+    @FXML private Button btnEliminar;
+    @FXML private Button btnEditar;
+    @FXML private Label lblTituloFormulario;
+
+    private Pedido pedidoEnEdicion;
 
     private final ProductoRepository productoRepository = new ProductoRepository();
 
@@ -148,11 +156,24 @@ public class AnteikuController {
 
 
     private int precioUnitario(Producto producto, String tamano) {
-
-        if ("Grande (350 ml)".equals(tamano)) {
+        int mililitros = "Grande (350 ml)".equals(tamano)
+                ? 350 : 250;
+        if (pedidoEnEdicion != null) {
+            DetallePedido original =
+                    pedidoEnEdicion.getDetalles().get(0);
+            boolean mismoProducto =
+                    original.getProducto().getCodigo()
+                            .equals(producto.getCodigo());
+            boolean mismoTamano =
+                    original.getTamanoMl() != null
+                            && original.getTamanoMl() == mililitros;
+            if (mismoProducto && mismoTamano) {
+                return original.getPrecioUnitario();
+            }
+        }
+        if (mililitros == 350) {
             return producto.getPrecioGrande();
         }
-
         return producto.getPrecio();
     }
 
@@ -186,8 +207,11 @@ public class AnteikuController {
         Pedido pedido;
         int total;
 
+        boolean editando = pedidoEnEdicion != null;
+
         try {
 
+            // Validar datos del cliente.
             String nombre = obligatorio(
                     txtNombre.getText(), "nombre", 100);
 
@@ -201,6 +225,7 @@ public class AnteikuController {
                         "Ingresa un teléfono válido.");
             }
 
+            // Validar café.
             Producto cafe = cmbCafe.getValue();
 
             if (cafe == null) {
@@ -209,6 +234,7 @@ public class AnteikuController {
                         "Selecciona un café.");
             }
 
+            // Validar tamaño.
             String tamano = cmbTamano.getValue();
 
             int mililitros;
@@ -227,6 +253,7 @@ public class AnteikuController {
                         "Selecciona un tamaño.");
             }
 
+            // Validar cantidad.
             Integer cantidad = spnCantidad.getValue();
 
             if (cantidad == null || cantidad < 1 || cantidad > 20) {
@@ -235,16 +262,36 @@ public class AnteikuController {
                         "La cantidad debe estar entre 1 y 20.");
             }
 
-            Cliente cliente = new Cliente(
-                    generarCodigo("CLI-"),
-                    nombre,
-                    telefono
-            );
+            // Identificar al cliente.
+            Cliente cliente;
 
-            String codigo = generarCodigo("PED-");
+            boolean mismoCliente = editando
+                    && pedidoEnEdicion.getCliente()
+                    .getNombre().equals(nombre)
+                    && pedidoEnEdicion.getCliente()
+                    .getTelefono().equals(telefono);
+
+            if (mismoCliente) {
+
+                cliente = pedidoEnEdicion.getCliente();
+
+            } else {
+
+                cliente = new Cliente(
+                        generarCodigo("CLI-"),
+                        nombre,
+                        telefono
+                );
+            }
+
+            // Conservar código y fecha si estamos editando.
+            String codigo = editando
+                    ? pedidoEnEdicion.getCodigo()
+                    : generarCodigo("PED-");
 
             String modalidad = cmbTipoPedido.getValue();
 
+            // Crear pedido local.
             if ("En local".equals(modalidad)) {
 
                 int mesa;
@@ -260,16 +307,46 @@ public class AnteikuController {
                             "Ingresa un número de mesa entero.");
                 }
 
-                pedido = new PedidoLocal(
-                        codigo, cliente, mesa);
+                if (editando) {
 
+                    pedido = new PedidoLocal(
+                            codigo,
+                            cliente,
+                            pedidoEnEdicion.getFecha(),
+                            EstadoPedido.PENDIENTE,
+                            List.of(),
+                            mesa
+                    );
+
+                } else {
+
+                    pedido = new PedidoLocal(
+                            codigo, cliente, mesa);
+                }
+
+                // Crear pedido a domicilio.
             } else if ("A domicilio".equals(modalidad)) {
 
                 String direccion = obligatorio(
-                        txtDireccion.getText(), "dirección", 100);
+                        txtDireccion.getText(),
+                        "dirección", 100);
 
-                pedido = new PedidoParaLlevar(
-                        codigo, cliente, direccion);
+                if (editando) {
+
+                    pedido = new PedidoParaLlevar(
+                            codigo,
+                            cliente,
+                            pedidoEnEdicion.getFecha(),
+                            EstadoPedido.PENDIENTE,
+                            List.of(),
+                            direccion
+                    );
+
+                } else {
+
+                    pedido = new PedidoParaLlevar(
+                            codigo, cliente, direccion);
+                }
 
             } else {
 
@@ -277,6 +354,7 @@ public class AnteikuController {
                         "Selecciona la modalidad del pedido.");
             }
 
+            // Crear detalle.
             DetallePedido detalle = new DetallePedido(
                     cafe,
                     cantidad,
@@ -288,7 +366,22 @@ public class AnteikuController {
 
             total = pedido.calcularTotal();
 
-            pedidoRepository.registrarConCliente(pedido);
+            // Actualizar o registrar.
+            if (editando) {
+
+                if (mismoCliente) {
+
+                    pedidoRepository.actualizar(pedido);
+
+                } else {
+
+                    pedidoRepository.actualizarConCliente(pedido);
+                }
+
+            } else {
+
+                pedidoRepository.registrarConCliente(pedido);
+            }
 
         } catch (IllegalArgumentException | IllegalStateException e) {
 
@@ -305,7 +398,7 @@ public class AnteikuController {
         } catch (SQLException e) {
 
             lblError.setText(
-                    "No se pudo guardar el pedido. Revisa la consola.");
+                    "No se pudo guardar el pedido.");
 
             e.printStackTrace();
             return;
@@ -313,9 +406,18 @@ public class AnteikuController {
 
         limpiar();
 
-        lblMensaje.setText(
-                "Pedido " + pedido.getCodigo()
-                        + " guardado. Total: $" + total);
+        if (editando) {
+
+            lblMensaje.setText(
+                    "Pedido actualizado correctamente. Total: $" + total);
+
+        } else {
+
+            lblMensaje.setText(
+                    "Pedido " + pedido.getCodigo()
+                            + " guardado. Total: $" + total);
+        }
+
         recargarPedidos();
     }
     private String obligatorio(String valor,
@@ -351,40 +453,28 @@ public class AnteikuController {
     @FXML
     private void limpiar() {
 
+
+        pedidoEnEdicion = null;
+        lblTituloFormulario.setText("Nuevo pedido");
+        btnGuardar.setText("Guardar pedido");
+        btnLimpiar.setText("Limpiar");
+        btnAvanzar.setDisable(false);
+        btnEliminar.setDisable(false);
+        btnEditar.setDisable(false);
         txtNombre.clear();
         txtTelefono.clear();
         txtDireccion.clear();
         txtMesa.clear();
-
         cmbTipoPedido.setValue("En local");
         cmbCafe.setValue(null);
         cmbTamano.setValue(null);
         cmbTamano.setDisable(true);
-
         spnCantidad.getValueFactory().setValue(1);
-
         imgCafe.setImage(null);
-
         lblError.setText("");
         lblMensaje.setText("Listo para recibir pedidos.");
-
+        tablaPedidos.getSelectionModel().clearSelection();
         actualizarPrecio();
-    }
-    private void actualizarCamposTipoPedido() {
-        boolean esLocal = "En local".equals(cmbTipoPedido.getValue());
-        txtDireccion.setVisible(!esLocal);
-        txtDireccion.setManaged(!esLocal);
-        lblDireccion.setVisible(!esLocal);
-        lblDireccion.setManaged(!esLocal);
-        txtMesa.setVisible(esLocal);
-        txtMesa.setManaged(esLocal);
-        lblMesa.setVisible(esLocal);
-        lblMesa.setManaged(esLocal);
-        if (esLocal) {
-            txtDireccion.clear();
-        } else {
-            txtMesa.clear();
-        }
     }
     private void configurarTabla() {
 
@@ -527,21 +617,125 @@ public class AnteikuController {
         try {
             pedidoRepository.eliminar(
                     seleccionado.getCodigo());
-
             lblMensaje.setText(
                     "Pedido eliminado correctamente.");
             recargarPedidos();
-
         } catch (IllegalArgumentException | IllegalStateException e) {
-
             lblError.setText(e.getMessage());
-
         } catch (SQLException e) {
-
             lblError.setText(
                     "No se pudo eliminar el pedido.");
-
             e.printStackTrace();
+        }
+    }
+    @FXML
+    private void editarPedido() {
+        lblError.setText("");
+        lblMensaje.setText("");
+        Pedido seleccionado =
+                tablaPedidos.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            lblError.setText(
+                    "Selecciona un pedido de la tabla.");
+            return;
+        }
+        if (!seleccionado.puedeEditar()) {
+            lblError.setText(
+                    "Solo se pueden editar pedidos pendientes.");
+            return;
+        }
+        if (seleccionado.getDetalles().size() != 1) {
+            lblError.setText(
+                    "El formulario solo permite editar pedidos de un café.");
+            return;
+        }
+        DetallePedido detalle =
+                seleccionado.getDetalles().get(0);
+        if (detalle.getCantidad() > 20) {
+            lblError.setText(
+                    "La cantidad supera el límite del formulario.");
+            return;
+        }
+        Producto productoSeleccionado = null;
+
+        for (Producto producto : cmbCafe.getItems()) {
+
+            if (producto.getCodigo().equals(
+                    detalle.getProducto().getCodigo())) {
+
+                productoSeleccionado = producto;
+                break;
+            }
+        }
+        if (productoSeleccionado == null) {
+            lblError.setText(
+                    "El café ya no está disponible en el menú.");
+            return;
+        }
+        pedidoEnEdicion = seleccionado;
+        txtNombre.setText(
+                seleccionado.getCliente().getNombre());
+        txtTelefono.setText(
+                seleccionado.getCliente().getTelefono());
+        if (seleccionado instanceof PedidoLocal local) {
+            cmbTipoPedido.setValue("En local");
+            txtMesa.setText(
+                    String.valueOf(local.getNumeroMesa()));
+            txtDireccion.clear();
+        } else if (seleccionado instanceof PedidoParaLlevar domicilio) {
+
+            cmbTipoPedido.setValue("A domicilio");
+
+            txtDireccion.setText(
+                    domicilio.getDireccion());
+            txtMesa.clear();
+        }
+        cmbCafe.setValue(productoSeleccionado);
+        cmbTamano.setDisable(false);
+        Integer tamano = detalle.getTamanoMl();
+        if (tamano == null) {
+            cmbTamano.setValue(null);
+        } else if (tamano == 350) {
+            cmbTamano.setValue("Grande (350 ml)");
+        } else {
+            cmbTamano.setValue("Pequeño (250 ml)");
+        }
+        spnCantidad.getValueFactory()
+                .setValue(detalle.getCantidad());
+        lblTituloFormulario.setText("Editar pedido");
+
+        btnGuardar.setText("Guardar cambios");
+        btnLimpiar.setText("Cancelar");
+
+        btnAvanzar.setDisable(true);
+        btnEliminar.setDisable(true);
+        btnEditar.setDisable(true);
+
+        actualizarPrecio();
+
+        lblMensaje.setText(
+                "Editando pedido: " + seleccionado.getCodigo());
+    }
+    private void actualizarCamposTipoPedido() {
+
+        boolean esLocal = "En local".equals(cmbTipoPedido.getValue());
+
+        txtDireccion.setVisible(!esLocal);
+        txtDireccion.setManaged(!esLocal);
+
+        lblDireccion.setVisible(!esLocal);
+        lblDireccion.setManaged(!esLocal);
+
+        txtMesa.setVisible(esLocal);
+        txtMesa.setManaged(esLocal);
+
+        lblMesa.setVisible(esLocal);
+        lblMesa.setManaged(esLocal);
+
+        if (esLocal) {
+            txtDireccion.clear();
+        } else {
+            txtMesa.clear();
         }
     }
 }
