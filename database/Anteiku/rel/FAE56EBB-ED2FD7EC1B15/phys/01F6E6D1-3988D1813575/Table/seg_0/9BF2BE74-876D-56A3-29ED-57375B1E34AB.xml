@@ -1,0 +1,93 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<TableProxyOraclev20c class="oracle.dbtools.crest.model.design.storage.oracle.v20c.TableProxyOraclev20c" name="detalle_pedido" directorySegmentName="seg_0" id="9BF2BE74-876D-56A3-29ED-57375B1E34AB">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<logging>YES</logging>
+<partitionedRowMovement>DISABLE</partitionedRowMovement>
+<temporaryChanged>false</temporaryChanged>
+<accessDriverType>oracle_loader</accessDriverType>
+<rejectLimit></rejectLimit>
+<columnProxies itemClass="oracle.dbtools.crest.model.design.storage.oracle.v12c.ColumnProxyOraclev12c">
+<ColumnProxy name="precio_unitario" id="44A19D8D-E5D0-BDC3-0E06-91D8D3228917">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="codigo_producto" id="A974AC3C-DD23-3281-A60A-9F7D6CD09386">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="id_detalle" id="B815E77F-6E71-C227-92FC-380CAC10C5B9">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<autoIncrementDDL>IDENTITY_CLAUSE</autoIncrementDDL>
+</ColumnProxy>
+<ColumnProxy name="cantidad" id="B8BF6256-D808-A11C-E530-384A73DC431D">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+</ColumnProxy>
+<ColumnProxy name="codigo_pedido" id="E3F74EBC-A107-CA59-B720-5802E6E32DB2">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+</ColumnProxy>
+</columnProxies>
+<indexProxies>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="ix_detalle_producto" id="0679AEB8-A214-95A5-0C67-9A46CC91AED7">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<logging></logging>
+</IndexProxy>
+<IndexProxy class="oracle.dbtools.crest.model.design.storage.oracle.v10g.IndexProxyOraclev10g" name="ix_detalle_pedido" id="616A56E8-01CF-6EA6-2BEE-340F02309AB3">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<logging></logging>
+</IndexProxy>
+</indexProxies>
+<foreignKeys>
+<ForeignKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.FKProxyOraclev10g" name="fk_detalle_producto" id="1FD15969-9ACC-9800-0D8D-0F7B94600A12">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+</ForeignKey>
+<ForeignKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.FKProxyOraclev10g" name="fk_detalle_pedido" id="A1ABC02C-88B4-C4ED-A546-5A1E3A77C84C">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+</ForeignKey>
+</foreignKeys>
+<primaryKeys>
+<PrimaryKey class="oracle.dbtools.crest.model.design.storage.oracle.v10g.PKProxyOraclev10g" name="pk_detalle_pedido" id="2BE95207-3BAA-0D12-6BF4-0C665B5CBBCC">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<indexSort>SORTED</indexSort>
+</PrimaryKey>
+</primaryKeys>
+<tableCheckConstraints itemClass="oracle.dbtools.crest.model.design.storage.oracle.TableCheckConstraintOracle">
+<TableCheckConstraint name="ck_detalle_subtotal" id="824F0473-D5B5-C38E-A063-D2E97508FB93">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<nameChanged>true</nameChanged>
+</TableCheckConstraint>
+<TableCheckConstraint name="ck_detalle_cantidad" id="D6C39E38-22F8-E7B7-B531-FF3D356DF3DD">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<nameChanged>true</nameChanged>
+</TableCheckConstraint>
+<TableCheckConstraint name="ck_detalle_precio" id="D936A66B-A728-152C-F3EB-17F5008B7F1F">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<nameChanged>true</nameChanged>
+</TableCheckConstraint>
+</tableCheckConstraints>
+</TableProxyOraclev20c>

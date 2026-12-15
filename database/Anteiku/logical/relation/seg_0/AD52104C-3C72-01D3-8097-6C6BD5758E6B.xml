@@ -1,0 +1,20 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Relation class="oracle.dbtools.crest.model.design.logical.Relation" name="fk_detalle_pedido" directorySegmentName="seg_0" id="AD52104C-3C72-01D3-8097-6C6BD5758E6B">
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:41:56 UTC</createdTime>
+<generatorID>E43A9BE3-FDCB-C6A6-22C5-E7D0989C9E7C</generatorID>
+<ownerDesignName>Anteiku</ownerDesignName>
+<engineerTo>
+<item key="FAE56EBB-0853-9D90-5A3B-ED2FD7EC1B15" value="true"/>
+</engineerTo>
+<sourcePk>932CFD31-E5A4-645C-0B28-76921DCB1A6E</sourcePk>
+<identifying>false</identifying>
+<optionalSource>false</optionalSource>
+<optionalTarget>false</optionalTarget>
+<sourceCardinality>1</sourceCardinality>
+<sourceEntity>9226B7F7-F7D4-7AB8-E1DA-800DCF952E6E</sourceEntity>
+<targetCardinalityString>*</targetCardinalityString>
+<targetEntity>0DE9E3CF-B0D0-92BC-501C-EF8480D7395C</targetEntity>
+<transferable>true</transferable>
+<deleteRule>CASCADE</deleteRule>
+</Relation>

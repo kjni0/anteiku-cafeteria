@@ -1,0 +1,18 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="13A80BDC-7668-DE9F-536D-81BFF50682C4" containerWithKeyObject="9BF2BE74-876D-56A3-29ED-57375B1E34AB" localFKIndex="1FD15969-9ACC-9800-0D8D-0F7B94600A12" name="fk_detalle_producto">
+<sourceDDLFile>anteiku.sql</sourceDDLFile>
+<createdBy>Aquiles Araya</createdBy>
+<createdTime>2026-12-13 23:37:12 UTC</createdTime>
+<ownerDesignName>Anteiku</ownerDesignName>
+<importedID>4CF947DE-7DB4-CDB6-102E-53E3C39A571A</importedID>
+<referredTableLongName>producto</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>EA374408-E87E-D98D-F0D2-8E8B0AB03CFC</referredTableID>
+<keyObject>B45E25B9-4F02-DF18-CE81-31145E76DE59</keyObject>
+<referredKeyID>B45E25B9-4F02-DF18-CE81-31145E76DE59</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>codigo</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>
